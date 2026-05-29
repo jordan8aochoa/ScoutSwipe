@@ -1,0 +1,26 @@
+# Xcode
+*.xcworkspace/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+DerivedData/
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Secrets — NEVER commit
+Config.xcconfig
+*.xcconfig
+!*.xcconfig.template
+.env
+Secrets.swift
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Packages/
+
+# OS
+.DS_Store
+*.swp
+
+# Supabase local
+.supabase/

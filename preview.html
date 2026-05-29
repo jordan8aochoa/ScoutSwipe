@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ScoutSwipe — UI Preview</title>
+<style>
+  :root {
+    --bg-primary:       #0A0A0F;
+    --bg-secondary:     #101015;
+    --surface-raised:   #22222B;
+    --surface-secondary:#1B1B22;
+    --text-primary:     #F5F5F7;
+    --text-secondary:   #C7C7D1;
+    --text-tertiary:    #8F8F9A;
+    --text-inverse:     #0B0B10;
+    --accent:           #7B86F2;
+    --accent-subtle:    #1F2240;
+    --border-subtle:    #1F1F27;
+    --border-default:   #2A2A33;
+    --success:          #3DD68A;
+    --warning:          #F2B045;
+    --error:            #FF6B6F;
+    --info:             #5BB8FF;
+    --radius-sm: 6px; --radius-md: 8px; --radius-lg: 12px;
+    --radius-xl: 16px; --radius-xxl: 24px; --radius-pill: 999px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #06060A;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 40px 20px 60px;
+  }
+  h1.page-title { text-align:center; font-size:28px; font-weight:700; margin-bottom:8px; letter-spacing:-0.5px; }
+  p.page-sub { text-align:center; font-size:15px; color:var(--text-tertiary); margin-bottom:48px; }
+
+  .screen-row { display:flex; gap:32px; flex-wrap:wrap; justify-content:center; margin-bottom:56px; }
+  .screen-group { display:flex; flex-direction:column; align-items:center; gap:16px; }
+  .screen-label { font-size:13px; font-weight:600; color:var(--text-tertiary); text-transform:uppercase; letter-spacing:1px; }
+
+  .phone {
+    width:320px; height:693px;
+    background:var(--bg-primary);
+    border-radius:48px;
+    border:6px solid #2A2A35;
+    box-shadow: 0 0 0 1px #1A1A22, 0 32px 80px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.06);
+    position:relative; overflow:hidden; flex-shrink:0;
+  }
+  .phone::before {
+    content:''; position:absolute; top:10px; left:50%; transform:translateX(-50%);
+    width:120px; height:30px; background:#06060A; border-radius:20px; z-index:100;
+  }
+  .phone-screen { position:absolute; inset:0; overflow:hidden; border-radius:42px; display:flex; flex-direction:column; }
+
+  .status-bar { height:50px; flex-shrink:0; display:flex; align-items:flex-end; justify-content:space-between; padding:0 24px 6px; font-size:12px; font-weight:600; color:var(--text-primary); z-index:10; }
+  .status-right { display:flex; gap:6px; align-items:center; }
+
+  .nav-bar { height:44px; flex-shrink:0; display:flex; align-items:center; justify-content:space-between; padding:0 16px; border-bottom:1px solid var(--border-subtle); position:relative; }
+  .nav-title { font-size:17px; font-weight:600; color:var(--text-primary); position:absolute; left:50%; transform:translateX(-50%); }
+  .nav-btn { font-size:15px; color:var(--accent); font-weight:500; }
+
+  .content { flex:1; overflow:hidden; display:flex; flex-direction:column; }
+
+  .tab-bar { height:80px; flex-shrink:0; display:flex; background:var(--surface-raised); border-top:1px solid var(--border-subtle); padding-bottom:16px; }
+  .tab-item { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; }
+  .tab-icon { font-size:20px; }
+  .tab-label { font-size:10px; font-weight:500; color:var(--text-tertiary); }
+  .tab-item.active .tab-label { color:var(--accent); }
+
+  .card { background:var(--surface-raised); border:1px solid var(--border-subtle); border-radius:var(--radius-lg); padding:14px; }
+  .badge { display:inline-flex; align-items:center; padding:3px 8px; border-radius:var(--radius-pill); font-size:11px; font-weight:600; }
+  .badge-accent   { background:var(--accent-subtle); color:var(--accent); }
+  .badge-success  { background:rgba(61,214,138,.15); color:var(--success); }
+  .badge-neutral  { background:var(--surface-secondary); color:var(--text-secondary); }
+  .chip { display:inline-flex; align-items:center; gap:4px; padding:3px 8px; background:var(--surface-secondary); border-radius:var(--radius-pill); font-size:11px; color:var(--text-secondary); }
+
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:0 20px; height:44px; border-radius:var(--radius-lg); font-size:15px; font-weight:600; cursor:pointer; border:none; width:100%; }
+  .btn-primary    { background:var(--accent); color:var(--text-inverse); }
+  .btn-secondary  { background:var(--surface-secondary); color:var(--text-primary); border:1px solid var(--border-default); }
+  .btn-sm { height:32px; font-size:13px; padding:0 14px; width:auto; border-radius:var(--radius-md); }
+
+  .field-group { display:flex; flex-direction:column; gap:6px; }
+  .field-label { font-size:13px; font-weight:500; color:var(--text-secondary); }
+  .field { height:44px; background:var(--surface-secondary); border:1px solid var(--border-default); border-radius:var(--radius-md); padding:0 14px; font-size:15px; color:var(--text-primary); display:flex; align-items:center; }
+  .field.focused { border-color:var(--accent); }
+  .field.placeholder { color:var(--text-tertiary); }
+  .divider { height:1px; background:var(--border-subtle); margin:12px 0; }
+
+  /* Role card */
+  .role-card { display:flex; align-items:center; gap:14px; padding:16px; background:var(--surface-raised); border:2px solid var(--border-subtle); border-radius:var(--radius-xl); margin-bottom:14px; }
+  .role-card.selected { border-color:var(--accent); background:#1A1C3A; }
+  .role-icon-ring { width:52px; height:52px; border-radius:26px; background:var(--accent-subtle); display:flex; align-items:center; justify-content:center; font-size:24px; flex-shrink:0; }
+  .role-card.selected .role-icon-ring { background:var(--accent); }
+  .role-title { font-size:15px; font-weight:700; color:var(--text-primary); }
+  .role-desc { font-size:12px; color:var(--text-secondary); margin-top:3px; line-height:1.4; }
+  .role-check { margin-left:auto; font-size:20px; color:var(--text-tertiary); flex-shrink:0; }
+  .role-card.selected .role-check { color:var(--accent); }
+
+  /* Paywall */
+  .paywall-header { background:linear-gradient(160deg, #7B86F2 0%, #1F2240 100%); padding:40px 24px 32px; display:flex; flex-direction:column; align-items:center; gap:12px; }
+  .paywall-feature { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--border-subtle); }
+  .paywall-icon { font-size:16px; width:24px; text-align:center; }
+
+  /* Video-first swipe card */
+  .swipe-card-full { background:var(--surface-raised); border-radius:var(--radius-xxl); border:1px solid var(--border-subtle); overflow:hidden; box-shadow:0 16px 48px rgba(0,0,0,0.6); }
+  .video-hero { position:relative; height:380px; background:linear-gradient(135deg,#252060 0%,#1a1040 100%); overflow:hidden; flex-shrink:0; }
+  .video-hero-content { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; }
+  .video-preview-badge { position:absolute; top:12px; left:12px; background:rgba(0,0,0,0.55); color:white; font-size:10px; font-weight:600; padding:4px 10px; border-radius:var(--radius-pill); display:flex; align-items:center; gap:4px; }
+  .video-name-overlay { position:absolute; bottom:0; left:0; right:0; background:linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 100%); padding:24px 14px 14px; }
+  .swipe-info-scroll { padding:14px; display:flex; flex-direction:column; gap:10px; }
+  .contact-row { display:flex; align-items:center; gap:8px; padding:5px 0; border-bottom:1px solid var(--border-subtle); }
+  .contact-icon { font-size:13px; color:var(--accent); width:18px; text-align:center; }
+  .contact-label { font-size:11px; color:var(--text-tertiary); width:70px; }
+  .contact-value { font-size:12px; color:var(--text-primary); font-weight:500; }
+
+  /* action buttons */
+  .swipe-actions { display:flex; justify-content:center; gap:40px; padding:12px 0; flex-shrink:0; position:absolute; bottom:0; left:0; right:0; background:linear-gradient(to top, var(--bg-primary) 60%, transparent); padding-bottom:24px; }
+  .swipe-btn { width:60px; height:60px; border-radius:30px; display:flex; align-items:center; justify-content:center; font-size:24px; border:none; cursor:pointer; }
+  .swipe-btn-pass { background:var(--surface-raised); border:1px solid var(--border-default); box-shadow:0 4px 12px rgba(0,0,0,0.3); }
+  .swipe-btn-interested { background:var(--accent); box-shadow:0 4px 16px rgba(123,134,242,0.4); width:68px; height:68px; border-radius:34px; }
+
+  .swipe-indicator { position:absolute; top:32px; font-size:18px; font-weight:900; padding:4px 12px; border-radius:8px; border-width:3px; border-style:solid; }
+  .swipe-indicator.pass { left:16px; color:var(--error); border-color:var(--error); transform:rotate(15deg); }
+  .swipe-indicator.interested { right:16px; color:var(--success); border-color:var(--success); transform:rotate(-15deg); }
+
+  /* stacked cards */
+  .stacked-cards { position:relative; width:100%; }
+  .stacked-card-behind { position:absolute; width:270px; top:12px; left:50%; transform:translateX(-50%) scale(0.94); opacity:0.5; }
+  .stacked-card-mid { position:absolute; width:270px; top:6px; left:50%; transform:translateX(-50%) scale(0.97); opacity:0.8; }
+  .stacked-card-top { position:absolute; top:0; left:50%; transform:translateX(-50%); width:270px; }
+
+  /* Athlete home */
+  .completeness-bar-track { height:6px; background:var(--surface-secondary); border-radius:var(--radius-pill); overflow:hidden; margin:4px 0; }
+  .completeness-bar-fill { height:100%; border-radius:var(--radius-pill); background:linear-gradient(90deg, var(--accent) 0%, #A8B0FF 100%); }
+
+  /* Engagement */
+  .stat-row { display:flex; gap:10px; }
+  .stat-card { flex:1; background:var(--surface-raised); border:1px solid var(--border-subtle); border-radius:var(--radius-lg); padding:12px; }
+  .stat-num { font-size:28px; font-weight:800; color:var(--text-primary); line-height:1; }
+  .stat-lbl { font-size:11px; color:var(--text-secondary); margin-top:4px; }
+  .stat-sub { font-size:10px; color:var(--text-tertiary); margin-top:2px; }
+  .chart { display:flex; align-items:flex-end; gap:6px; height:100px; padding:0 0 4px; }
+  .bar-col { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; }
+  .bar { width:100%; border-radius:4px 4px 0 0; }
+  .bar-label { font-size:9px; color:var(--text-tertiary); }
+
+  /* Saved */
+  .athlete-row { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--border-subtle); }
+  .athlete-thumb { width:52px; height:52px; border-radius:var(--radius-md); background:var(--accent-subtle); display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:700; color:var(--accent); flex-shrink:0; }
+  .athlete-name { font-size:15px; font-weight:600; color:var(--text-primary); }
+  .athlete-detail { font-size:12px; color:var(--text-secondary); margin-top:2px; }
+  .athlete-school { font-size:11px; color:var(--text-tertiary); margin-top:1px; }
+
+  /* Filter */
+  .filter-chip { display:inline-flex; align-items:center; padding:6px 14px; border-radius:var(--radius-pill); font-size:13px; font-weight:500; background:var(--surface-secondary); color:var(--text-primary); border:1px solid var(--border-subtle); }
+  .filter-chip.active { background:var(--accent); color:var(--text-inverse); border-color:var(--accent); }
+
+  /* Full-screen video */
+  .fullscreen-video { position:absolute; inset:0; background:#000; display:flex; align-items:center; justify-content:center; flex-direction:column; z-index:50; }
+
+  /* List */
+  .list-row { display:flex; align-items:center; gap:10px; padding:12px 0; border-bottom:1px solid var(--border-subtle); }
+  .list-icon { width:28px; height:28px; border-radius:var(--radius-sm); display:flex; align-items:center; justify-content:center; font-size:14px; background:var(--surface-secondary); }
+  .list-label { font-size:15px; color:var(--text-primary); flex:1; }
+  .section-title-bar { font-size:11px; font-weight:600; color:var(--text-tertiary); text-transform:uppercase; letter-spacing:0.8px; padding:12px 0 6px; }
+  .video-row { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--border-subtle); }
+  .video-mini-thumb { width:72px; height:44px; border-radius:var(--radius-sm); background:var(--accent-subtle); display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+
+  /* Search */
+  .search-bar { display:flex; align-items:center; gap:8px; background:var(--surface-secondary); border-radius:var(--radius-lg); padding:8px 12px; }
+
+  /* Segmented */
+  .seg-control { display:flex; background:var(--surface-secondary); border-radius:var(--radius-md); padding:3px; gap:2px; }
+  .seg-item { flex:1; text-align:center; padding:6px 0; font-size:13px; font-weight:500; color:var(--text-secondary); border-radius:var(--radius-sm); }
+  .seg-item.active { background:var(--surface-raised); color:var(--text-primary); font-weight:600; }
+
+  /* Helpers */
+  .px { padding:0 16px; }
+  .row { display:flex; align-items:center; gap:8px; }
+  .spacer { flex:1; }
+  .text-xs { font-size:11px; } .text-sm { font-size:13px; } .text-md { font-size:15px; }
+  .text-lg { font-size:17px; font-weight:600; } .text-xl { font-size:20px; font-weight:700; }
+  .clr-secondary { color:var(--text-secondary); } .clr-tertiary { color:var(--text-tertiary); }
+  .clr-accent { color:var(--accent); } .clr-success { color:var(--success); } .clr-error { color:var(--error); }
+  .fw-600 { font-weight:600; } .fw-700 { font-weight:700; }
+
+  .section-divider { text-align:center; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:2px; color:var(--text-tertiary); margin:48px 0 28px; position:relative; }
+  .section-divider::before, .section-divider::after { content:''; position:absolute; top:50%; width:80px; height:1px; background:var(--border-subtle); }
+  .section-divider::before { right:calc(50% + 80px); }
+  .section-divider::after  { left: calc(50% + 80px); }
+
+  .welcome-bg { flex:1; background:linear-gradient(180deg,var(--bg-primary) 0%,#0D1030 100%); display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:60px 24px 32px; }
+  .welcome-btns { display:flex; flex-direction:column; gap:12px; width:100%; }
+</style>
+</head>
+<body>
+
+<h1 class="page-title">ScoutSwipe</h1>
+<p class="page-sub">UI Preview — ParadoxDesignSystem · Dark Theme · iOS 17</p>
+
+<!-- ═══════════════════════════════ AUTH ═══════════════════════════════ -->
+<div class="section-divider">Auth Flow</div>
+
+<div class="screen-row">
+
+  <!-- WELCOME -->
+  <div class="screen-group">
+    <div class="screen-label">Welcome</div>
+    <div class="phone"><div class="phone-screen">
+      <div class="status-bar"><span>9:41</span><div class="status-right"><span>●●●</span><span>🔋</span></div></div>
+      <div class="welcome-bg">
+        <div style="text-align:center">
+          <div style="font-size:72px">🏃</div>
+          <div style="font-size:30px;font-weight:800;letter-spacing:-1px;margin-top:8px">ScoutSwipe</div>
+          <div style="font-size:15px;color:var(--text-tertiary);margin-top:10px">Where scouts discover<br>tomorrow's stars</div>
+        </div>
+        <div class="welcome-btns">
+          <button class="btn btn-primary">Create Account</button>
+          <button class="btn btn-secondary">Sign In</button>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ROLE SELECTION -->
+  <div class="screen-group">
+    <div class="screen-label">Role Selection</div>
+    <div class="phone"><div class="phone-screen">
+      <div class="status-bar"><span>9:41</span><div class="status-right"><span>🔋</span></div></div>
+      <div class="nav-bar"><span class="nav-title">Join ScoutSwipe</span></div>
+      <div class="content" style="padding:20px 16px;overflow:hidden;display:flex;flex-direction:column;gap:16px;">
+        <div class="text-sm clr-secondary" style="text-align:center">How will you use ScoutSwipe?</div>
+
+        <!-- Athlete selected -->
+        <div class="role-card selected">
+          <div class="role-icon-ring">🏃</div>
+          <div style="flex:1">
+            <div class="row" style="gap:6px;margin-bottom:3px">
+              <div class="role-title">I'm an Athlete</div>
+              <span class="badge badge-accent">$4.99/mo</span>
+            </div>
+            <div class="role-desc">Create your profile & highlight reel. Get discovered by scouts nationwide.</div>
+          </div>
+          <div class="role-check">✓</div>
+        </div>
+
+        <!-- Scout unselected -->
+        <div class="role-card">
+          <div class="role-icon-ring" style="background:var(--surface-secondary)">🔭</div>
+          <div style="flex:1">
+            <div class="row" style="gap:6px;margin-bottom:3px">
+              <div class="role-title">I'm a Scout</div>
+              <span class="badge badge-neutral">Free</span>
+            </div>
+            <div class="role-desc">Browse athletes, swipe through highlight reels, build your prospect list.</div>
+          </div>
+          <div class="role-check">○</div>
+        </div>
+
+        <div style="margin-top:auto">
+          <button class="btn btn-primary">Continue</button>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- SUBSCRIPTION PAYWALL -->
+  <div class="screen-group">
+    <div class="screen-label">Athlete Paywall</div>
+    <div class="phone"><div class="phone-screen">
+      <div class="status-bar"><span>9:41</span><div class="status-right"><span>🔋</span></div></div>
+      <!-- Header gradient -->
+      <div class="paywall-header">
+        <div style="font-size:56px">🏃</div>
+        <div style="font-size:26px;font-weight:900;color:white;letter-spacing:-0.5px">Get Discovered</div>
+        <div style="font-size:13px;color:rgba(255,255,255,0.8);text-align:center">Put your highlight reel in front of<br>scouts across the country.</div>
+      </div>
+      <div class="content" style="padding:16px;overflow:hidden;display:flex;flex-direction:column;gap:10px;">
+        <!-- Features -->
+        <div class="card" style="padding:12px;display:flex;flex-direction:column;gap:0">
+          <div class="paywall-feature"><span class="paywall-icon">▶</span><span style="font-size:13px;color:var(--text-primary)">Upload your highlight reel</span></div>
+          <div class="paywall-feature"><span class="paywall-icon">👤</span><span style="font-size:13px;color:var(--text-primary)">Full profile visible to scouts</span></div>
+          <div class="paywall-feature"><span class="paywall-icon">📊</span><span style="font-size:13px;color:var(--text-primary)">See how many scouts viewed you</span></div>
+          <div class="paywall-feature" style="border:none"><span class="paywall-icon">⭐</span><span style="font-size:13px;color:var(--text-primary)">Get saved to prospect lists</span></div>
+        </div>
+        <!-- Price -->
+        <div style="text-align:center;padding:8px 0">
+          <div style="font-size:38px;font-weight:900;color:var(--text-primary)">$4.99</div>
+          <div style="font-size:12px;color:var(--text-tertiary)">per month · cancel anytime</div>
+        </div>
+        <button class="btn btn-primary" style="font-size:14px">Start Athlete Profile — $4.99/mo</button>
+        <div style="text-align:center;font-size:12px;color:var(--text-tertiary)">Restore Purchases</div>
+      </div>
+    </div></div>
+  </div>
+
+</div><!-- /auth row -->
+
+<!-- ═══════════════════════════════ SCOUT — SWIPE FEED ═══════════════════════════════ -->
+<div class="section-divider">Scout — Swipe Feed</div>
+
+<div class="screen-row">
+
+  <!-- SWIPE FEED — VIDEO FIRST -->
+  <div class="screen-group">
+    <div class="screen-label">Swipe Feed (Video-First)</div>
+    <div class="phone"><div class="phone-screen" style="background:var(--bg-primary)">
+      <div class="status-bar" style="position:absolute;top:0;left:0;right:0;z-index:20;background:transparent"><span>9:41</span><div class="status-right"><span>🔋</span></div></div>
+
+      <!-- Nav bar -->
+      <div class="nav-bar" style="position:absolute;top:50px;left:0;right:0;z-index:20;background:transparent;border:none">
+        <span class="nav-title" style="color:white;font-weight:700">Discover</span>
+        <span style="margin-left:auto;font-size:18px;color:rgba(255,255,255,0.7)">⚙</span>
+      </div>
+
+      <!-- Stacked cards (card behind) -->
+      <div style="position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;padding-top:8px;">
+        <!-- Behind card -->
+        <div style="position:absolute;top:14px;width:284px;transform:scale(0.94);opacity:0.4;border-radius:var(--radius-xxl);overflow:hidden;background:var(--surface-raised);height:580px;">
+          <div style="height:100%;background:linear-gradient(135deg,#1a1a30,#0a0a20)"></div>
+        </div>
+        <!-- Mid card -->
+        <div style="position:absolute;top:8px;width:284px;transform:scale(0.97);opacity:0.7;border-radius:var(--radius-xxl);overflow:hidden;background:var(--surface-raised);height:580px;">
+          <div style="height:100%;background:linear-gradient(135deg,#1c1c35,#0c0c22)"></div>
+        </div>
+        <!-- Top card — dragged right, INTERESTED indicator -->
+        <div style="position:absolute;top:2px;width:284px;border-radius:var(--radius-xxl);overflow:hidden;box-shadow:0 16px 48px rgba(0,0,0,0.7);transform:translateX(18px) rotate(4deg);">
+          <!-- Video hero -->
+          <div class="video-hero" style="height:370px;">
+            <div class="swipe-indicator interested" style="z-index:10">INTERESTED</div>
+            <div class="video-hero-content">
+              <span style="font-size:64px;opacity:0.2">🏈</span>
+            </div>
+            <!-- 1 min badge -->
+            <div class="video-preview-badge">🕐 1 min preview</div>
+            <!-- Name overlay -->
+            <div class="video-name-overlay">
+              <div style="font-size:22px;font-weight:800;color:white">John Smith</div>
+              <div style="font-size:14px;font-weight:600;color:rgba(255,255,255,0.85);margin-top:2px">QB · Football</div>
+              <div style="margin-top:6px"><span class="badge badge-accent" style="font-size:10px">'26</span></div>
+            </div>
+          </div>
+          <!-- Info below (partial) -->
+          <div style="background:var(--surface-raised);padding:12px;display:flex;flex-direction:column;gap:8px;">
+            <div class="row" style="font-size:12px;color:var(--text-tertiary)">🏫 Lincoln High · Austin, TX</div>
+            <div class="row" style="gap:6px;flex-wrap:wrap">
+              <span class="chip">📏 6'2"</span><span class="chip">⚖ 195 lbs</span><span class="chip">GPA 3.8</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action buttons pinned bottom -->
+      <div style="position:absolute;bottom:90px;left:0;right:0;display:flex;justify-content:center;gap:40px;z-index:30">
+        <button class="swipe-btn swipe-btn-pass" style="box-shadow:0 4px 16px rgba(0,0,0,0.5)">✕</button>
+        <button class="swipe-btn swipe-btn-interested" style="font-size:28px">✓</button>
+      </div>
+
+      <div style="position:absolute;bottom:0;left:0;right:0">
+        <div class="tab-bar">
+          <div class="tab-item active"><span class="tab-icon" style="color:var(--accent)">🃏</span><span class="tab-label" style="color:var(--accent)">Discover</span></div>
+          <div class="tab-item"><span class="tab-icon">⭐</span><span class="tab-label">Saved</span></div>
+          <div class="tab-item"><span class="tab-icon">⚙</span><span class="tab-label">Settings</span></div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ATHLETE CARD — SCROLLED DOWN (contact + full video link) -->
+  <div class="screen-group">
+    <div class="screen-label">Card — Scrolled Down</div>
+    <div class="phone"><div class="phone-screen">
+      <div class="status-bar"><span>9:41</span><div class="status-right"><span>🔋</span></div></div>
+      <!-- Mini video top -->
+      <div style="height:200px;background:linear-gradient(135deg,#252060,#1a1040);position:relative;flex-shrink:0;">
+        <div style="position:absolute;top:10px;left:12px;" class="video-preview-badge">🕐 1 min preview</div>
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:48px;opacity:0.15">🏈</div>
+        <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top,rgba(0,0,0,0.85),transparent);padding:20px 14px 12px">
+          <div style="font-size:20px;font-weight:800;color:white">John Smith</div>
+          <div style="font-size:13px;font-weight:600;color:rgba(255,255,255,0.8)">QB · Football</div>
+        </div>
+      </div>
+      <!-- Scrolled info -->
+      <div class="content" style="padding:14px;gap:10px;overflow:hidden;">
+        <div class="row" style="font-size:12px;color:var(--text-tertiary)">🏫 Lincoln High · Austin, TX</div>
+        <div class="row" style="gap:6px"><span class="chip">📏 6'2"</span><span class="chip">⚖ 195 lbs</span><span class="chip">40yd 4.5s</span><span class="chip">GPA 3.8</span></div>
+        <div style="font-size:12px;color:var(--text-secondary);line-height:1.5">Three-year starter. 24 TDs senior season. Honor roll athlete committed to the weight room.</div>
+        <!-- Full video link -->
+        <div style="height:1px;background:var(--border-subtle)"></div>
+        <div class="row" style="color:var(--accent);font-size:13px;font-weight:600">
+          <span>▶</span><span>Watch full highlight reel</span><div class="spacer"></div><span style="color:var(--text-tertiary);font-size:11px">›</span>
+        </div>
+        <!-- Contact info -->
+        <div style="height:1px;background:var(--border-subtle)"></div>
+        <div style="font-size:11px;font-weight:600;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:0.5px">Contact</div>
+        <div class="contact-row"><span class="contact-icon">📷</span><span class="contact-label">Instagram</span><span class="contact-value">@johnsmith_qb</span></div>
+        <div class="contact-row"><span class="contact-icon">🐦</span><span class="contact-label">X / Twitter</span><span class="contact-value">@jsmith_26</span></div>
+        <div class="contact-row"><span class="contact-icon">✉</span><span class="contact-label">Email</span><span class="contact-value">john@gmail.com</span></div>
+        <div class="contact-row" style="border:none"><span class="contact-icon">📞</span><span class="contact-label">Athletic Dept.</span><span class="contact-value">512-555-0192</span></div>
+      </div>
+      <!-- Pass/Interested -->
+      <div style="display:flex;justify-content:center;gap:40px;padding:8px 0 12px;background:var(--bg-primary);flex-shrink:0">
+        <button class="swipe-btn swipe-btn-pass">✕</button>
+        <button class="swipe-btn swipe-btn-interested" style="font-size:28px">✓</button>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- FILTER SHEET -->
+  <div class="screen-group">
+    <div class="screen-label">Filter Sheet</div>
+    <div class="phone"><div class="phone-screen" style="background:rgba(0,0,0,0.5)">
+      <div class="status-bar"><span>9:41</span><div class="status-right"><span>🔋</span></div></div>
+      <div style="position:absolute;bottom:0;left:0;right:0;background:var(--bg-secondary);border-radius:24px 24px 0 0;padding-bottom:32px">
+        <div style="display:flex;justify-content:center;padding:12px 0 0"><div style="width:40px;height:5px;border-radius:3px;background:var(--border-default)"></div></div>
+        <div class="nav-bar" style="border-bottom:1px solid var(--border-subtle)">
+          <span class="nav-btn">Reset</span>
+          <span class="nav-title">Filter Athletes</span>
+          <button class="btn btn-primary btn-sm" style="margin-left:auto">Apply</button>
+        </div>
+        <div style="padding:16px">
+          <div style="font-size:15px;font-weight:700;margin-bottom:10px">Sport</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+            <span class="filter-chip active">Football</span>
+            <span class="filter-chip">Basketball</span>
+            <span class="filter-chip">Baseball</span>
+            <span class="filter-chip">Soccer</span>
+          </div>
+          <div style="font-size:15px;font-weight:700;margin-bottom:10px">Positions</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+            <span class="filter-chip active">QB</span>
+            <span class="filter-chip">RB</span>
+            <span class="filter-chip active">WR</span>
+            <span class="filter-chip">TE</span>
+            <span class="filter-chip">OL</span>
+          </div>
+          <div style="font-size:15px;font-weight:700;margin-bottom:10px">Class Year</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+            <span class="filter-chip active">2026</span>
+            <span class="filter-chip active">2027</span>
+            <span class="filter-chip">2028</span>
+          </div>
+          <div style="font-size:15px;font-weight:700;margin-bottom:10px">State</div>
+          <div class="field">Texas (TX) ▾</div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+</div><!-- /scout swipe row -->
+
+<!-- ═══════════════════════════════ SCOUT — SAVED & VIDEO ═══════════════════════════════ -->
+<div class="section-divider">Scout — Saved & Video</div>
+
+<div class="screen-row">
+
+  <!-- SAVED ATHLETES -->
+  <div class="screen-group">
+    <div class="screen-label">Saved Athletes</div>
+    <div class="phone"><div class="phone-screen">
+      <div class="status-bar"><span>9:41</span><div class="status-right"><span>🔋</span></div></div>
+      <div class="nav-bar"><span class="nav-title">Saved Athletes</span><span class="text-sm clr-tertiary" style="margin-left:auto">12</span></div>
+      <div class="content" style="padding:12px 16px;overflow:hidden;">
+        <div class="search-bar" style="margin-bottom:12px"><span style="font-size:14px;color:var(--text-tertiary)">🔍</span><span style="font-size:15px;color:var(--text-tertiary)">Search saved athletes</span></div>
+        <div class="athlete-row">
+          <div class="athlete-thumb">JS</div>
+          <div style="flex:1"><div class="athlete-name">John Smith</div><div class="athlete-detail"><span class="clr-accent fw-600">QB</span> · Football</div><div class="athlete-school">Lincoln High · Class of 2026</div></div>
+          <span class="badge badge-success" style="font-size:10px">Interested</span>
+        </div>
+        <div class="athlete-row">
+          <div class="athlete-thumb" style="background:rgba(61,214,138,.1);color:var(--success)">TW</div>
+          <div style="flex:1"><div class="athlete-name">Tyler Williams</div><div class="athlete-detail"><span class="clr-accent fw-600">WR</span> · Football</div><div class="athlete-school">Westview HS · Class of 2026</div></div>
+          <span class="badge badge-success" style="font-size:10px">Interested</span>
+        </div>
+        <div class="athlete-row">
+          <div class="athlete-thumb" style="background:rgba(91,184,255,.1);color:var(--info)">MJ</div>
+          <div style="flex:1"><div class="athlete-name">Marcus Johnson</div><div class="athlete-detail"><span class="clr-accent fw-600">RB</span> · Football</div><div class="athlete-school">Central HS · Class of 2027</div></div>
+          <span class="badge badge-success" style="font-size:10px">Interested</span>
+        </div>
+        <div class="athlete-row">
+          <div class="athlete-thumb" style="background:rgba(255,107,111,.1);color:var(--error)">KD</div>
+          <div style="flex:1"><div class="athlete-name">Kevin Davis</div><div class="athlete-detail"><span class="clr-accent fw-600">DB</span> · Football</div><div class="athlete-school">East Ridge · Class of 2026</div></div>
+          <span class="badge badge-success" style="font-size:10px">Interested</span>
+        </div>
+      </div>
+      <div class="tab-bar">
+        <div class="tab-item"><span class="tab-icon">🃏</span><span class="tab-label">Discover</span></div>
+        <div class="tab-item active"><span class="tab-icon" style="color:var(--accent)">⭐</span><span class="tab-label" style="color:var(--accent)">Saved</span></div>
+        <div class="tab-item"><span class="tab-icon">⚙</span><span class="tab-label">Settings</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- FULL SCREEN VIDEO -->
+  <div class="screen-group">
+    <div class="screen-label">Full Video Player</div>
+    <div class="phone"><div class="phone-screen" style="background:#000">
+      <div class="status-bar" style="z-index:60"><span>9:41</span><div class="status-right"><span>🔋</span></div></div>
+      <div class="fullscreen-video">
+        <div style="position:absolute;top:56px;left:20px;font-size:30px;color:white">✕</div>
+        <div style="font-size:72px;opacity:0.3">🏈</div>
+        <div style="font-size:15px;color:rgba(255,255,255,0.4);margin-top:16px">Full highlight reel</div>
+        <div style="position:absolute;bottom:100px;left:0;right:0;padding:0 24px">
+          <div style="font-size:18px;font-weight:700;color:white">John Smith — QB</div>
+          <div style="font-size:13px;color:rgba(255,255,255,0.6);margin-top:4px">Lincoln High · Senior Highlights · 2:34</div>
+          <div style="height:3px;background:rgba(255,255,255,0.2);border-radius:2px;margin-top:16px;overflow:hidden">
+            <div style="height:100%;width:28%;background:var(--accent);border-radius:2px"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:rgba(255,255,255,0.4)"><span>0:42</span><span>2:34</span></div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- SCOUT SETTINGS -->
+  <div class="screen-group">
+    <div class="screen-label">Scout Settings</div>
+    <div class="phone"><div class="phone-screen">
+      <div class="status-bar"><span>9:41</span><div class="status-right"><span>🔋</span></div></div>
+      <div class="nav-bar"><span class="nav-title" style="font-size:22px;left:16px;transform:none;font-weight:800">Settings</span></div>
+      <div class="content" style="padding:0 16px;overflow:hidden;">
+        <div class="section-title-bar">Scout Profile</div>
+        <div class="list-row" style="flex-direction:column;align-items:flex-start;gap:2px">
+          <span class="text-xs clr-tertiary">Name</span><span class="text-md">Coach Johnson</span>
+        </div>
+        <div class="list-row" style="flex-direction:column;align-items:flex-start;gap:2px">
+          <span class="text-xs clr-tertiary">School</span><span class="text-md">State University, TX</span>
+        </div>
+        <div class="list-row" style="flex-direction:column;align-items:flex-start;gap:2px">
+          <span class="text-xs clr-tertiary">Sport</span><span class="text-md">Football</span>
+        </div>
+        <div class="section-title-bar">Account</div>
+        <div class="list-row" style="flex-direction:column;align-items:flex-start;gap:2px;border:none">
+          <span class="text-xs clr-tertiary">Email</span><span class="text-md">coach@university.edu</span>
+        </div>
+        <div class="section-title-bar">Account Actions</div>
+        <div class="list-row" style="border:none">
+          <div class="list-icon" style="background:rgba(255,107,111,.1)">🚪</div>
+          <span class="list-label" style="color:var(--error)">Sign Out</span>
+        </div>
+      </div>
+      <div class="tab-bar">
+        <div class="tab-item"><span class="tab-icon">🃏</span><span class="tab-label">Discover</span></div>
+        <div class="tab-item"><span class="tab-icon">⭐</span><span class="tab-label">Saved</span></div>
+        <div class="tab-item active"><span class="tab-icon" style="color:var(--accent)">⚙</span><span class="tab-label" style="color:var(--accent)">Settings</span></div>
+      </div>
+    </div></div>
+  </div>
+
+</div><!-- /scout saved row -->
+
+<!-- ═══════════════════════════════ ATHLETE FLOW ═══════════════════════════════ -->
+<div class="section-divider">Athlete Flow</div>
+
+<div class="screen-row">
+
+  <!-- PROFILE SETUP -->
+  <div class="screen-group">
+    <div class="screen-label">Profile Setup (Step 1/4)</div>
+    <div class="phone"><div class="phone-screen">
+      <div class="status-bar"><span>9:41</span><div class="status-right"><span>🔋</span></div></div>
+      <div class="nav-bar"><span class="nav-btn">Back</span><span class="nav-title">Profile Setup</span><span class="text-sm clr-tertiary" style="margin-left:auto">1 of 4</span></div>
+      <div style="padding:8px 16px"><div style="height:4px;background:var(--surface-secondary);border-radius:var(--radius-pill);overflow:hidden"><div style="height:100%;width:25%;background:var(--accent);border-radius:var(--radius-pill)"></div></div></div>
+      <div class="content" style="padding:16px;display:flex;flex-direction:column;gap:14px;overflow:hidden;">
+        <div class="text-xl">Tell us about yourself</div>
+        <div class="field-group"><div class="field-label">First Name</div><div class="field">John</div></div>
+        <div class="field-group"><div class="field-label">Last Name</div><div class="field">Smith</div></div>
+        <div class="field-group"><div class="field-label">Sport</div><div class="field">Football ▾</div></div>
+        <div class="field-group"><div class="field-label">Position</div><div class="field">QB ▾</div></div>
+        <div class="field-group"><div class="field-label">Graduation Year</div><div class="field">Class of 2026 ▾</div></div>
+        <div style="margin-top:auto"><button class="btn btn-primary">Continue</button></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ATHLETE HOME -->
+  <div class="screen-group">
+    <div class="screen-label">Athlete Home</div>
+    <div class="phone"><div class="phone-screen">
+      <div class="status-bar"><span>9:41</span><div class="status-right"><span>🔋</span></div></div>
+      <div class="nav-bar"><span class="nav-title">My Profile</span><button class="btn btn-primary btn-sm" style="margin-left:auto">Published</button></div>
+      <div class="content" style="padding:12px 16px;overflow:hidden;gap:12px;display:flex;flex-direction:column;">
+        <div style="font-size:11px;color:var(--text-tertiary)">How scouts see you</div>
+        <!-- Mini card preview (video-first) -->
+        <div style="border-radius:var(--radius-xl);overflow:hidden;border:1px solid var(--border-subtle)">
+          <div style="height:130px;background:linear-gradient(135deg,#252060,#1a1040);position:relative">
+            <div style="position:absolute;top:8px;left:10px;background:rgba(0,0,0,0.5);color:white;font-size:9px;font-weight:600;padding:3px 8px;border-radius:var(--radius-pill)">🕐 1 min preview</div>
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40px;opacity:0.15">🏈</div>
+            <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top,rgba(0,0,0,0.85),transparent);padding:16px 10px 8px">
+              <div style="font-size:16px;font-weight:800;color:white">John Smith</div>
+              <div style="font-size:11px;color:rgba(255,255,255,0.8)">QB · Football</div>
+            </div>
+          </div>
+          <div style="background:var(--surface-raised);padding:8px 10px">
+            <div style="font-size:11px;color:var(--text-tertiary);margin-bottom:4px">🏫 Lincoln High · Austin, TX</div>
+            <div class="row" style="gap:4px"><span class="chip">6'2"</span><span class="chip">195 lbs</span></div>
+          </div>
+        </div>
+        <!-- Completeness -->
+        <div>
+          <div class="row" style="margin-bottom:6px"><span class="text-md fw-600">Profile Completeness</span><div class="spacer"></div><span style="font-size:15px;font-weight:700;color:var(--accent)">80%</span></div>
+          <div class="completeness-bar-track"><div class="completeness-bar-fill" style="width:80%"></div></div>
+          <div class="text-xs clr-tertiary" style="margin-top:4px">Add a profile photo to reach 100%</div>
+        </div>
+        <!-- Videos -->
+        <div>
+          <div class="row" style="margin-bottom:8px"><div class="text-md fw-600">Highlight Videos</div><div class="spacer"></div><button class="btn btn-secondary btn-sm">Add Video</button></div>
+          <div class="video-row">
+            <div class="video-mini-thumb">▶</div>
+            <div><div style="font-size:13px;font-weight:600">Senior Season Highlights</div><div style="font-size:11px;color:var(--text-tertiary)">2:34</div></div>
+            <div class="spacer"></div><span style="color:var(--accent)">▶</span>
+          </div>
+        </div>
+      </div>
+      <div class="tab-bar">
+        <div class="tab-item active"><span class="tab-icon" style="color:var(--accent)">👤</span><span class="tab-label" style="color:var(--accent)">Profile</span></div>
+        <div class="tab-item"><span class="tab-icon">🔥</span><span class="tab-label">Discover</span></div>
+        <div class="tab-item"><span class="tab-icon">📊</span><span class="tab-label">Activity</span></div>
+        <div class="tab-item"><span class="tab-icon">⚙</span><span class="tab-label">Settings</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ATHLETE DISCOVER FEED -->
+  <div class="screen-group">
+    <div class="screen-label">Athlete Discover Feed</div>
+    <div class="phone"><div class="phone-screen">
+      <div class="status-bar"><span>9:41</span><div class="status-right"><span>🔋</span></div></div>
+      <div class="nav-bar"><span class="nav-title">Discover Athletes</span></div>
+
+      <!-- Card fills most of the screen -->
+      <div style="flex:1;position:relative;overflow:hidden">
+        <!-- Swipe card -->
+        <div style="position:absolute;top:8px;left:10px;right:10px;bottom:90px;border-radius:var(--radius-xl);overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,0.7)">
+          <!-- Video section -->
+          <div style="height:62%;background:linear-gradient(135deg,#1a2060,#300a50);position:relative">
+            <div style="position:absolute;top:8px;left:10px;background:rgba(0,0,0,0.5);color:white;font-size:9px;font-weight:600;padding:3px 8px;border-radius:var(--radius-pill)">🕐 1 min preview</div>
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:48px;opacity:0.12">🏀</div>
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
+              <div style="width:44px;height:44px;background:rgba(255,255,255,0.18);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px">▶</div>
+            </div>
+            <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top,rgba(0,0,0,0.85),transparent);padding:20px 12px 10px">
+              <div style="font-size:18px;font-weight:800;color:white">Marcus Johnson</div>
+              <div style="font-size:12px;color:rgba(255,255,255,0.8)">PG · Basketball</div>
+            </div>
+          </div>
+          <!-- Info section -->
+          <div style="background:var(--surface-raised);padding:10px 12px;height:38%;overflow:hidden">
+            <div style="font-size:11px;color:var(--text-tertiary);margin-bottom:6px">🏫 Westlake High · Phoenix, AZ</div>
+            <div style="display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap">
+              <span class="chip">6'1"</span><span class="chip">175 lbs</span>
+              <span class="chip">PPG: 22.4</span><span class="chip">AST: 6.1</span>
+            </div>
+            <div style="font-size:11px;color:var(--text-secondary);line-height:1.4">Two-time All-State guard. Committed to pushing pace and creating for others.</div>
+          </div>
+        </div>
+
+        <!-- Action buttons -->
+        <div style="position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:40px;padding:12px 0 8px">
+          <div style="width:56px;height:56px;border-radius:50%;background:var(--surface-raised);border:1px solid var(--border-default);display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 4px 12px rgba(0,0,0,0.5)">✕</div>
+          <div style="width:64px;height:64px;border-radius:50%;background:#E91E8C;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 4px 16px rgba(233,30,140,0.5)">♥</div>
+        </div>
+      </div>
+
+      <div class="tab-bar">
+        <div class="tab-item"><span class="tab-icon">👤</span><span class="tab-label">Profile</span></div>
+        <div class="tab-item active"><span class="tab-icon" style="color:var(--accent)">🔥</span><span class="tab-label" style="color:var(--accent)">Discover</span></div>
+        <div class="tab-item"><span class="tab-icon">📊</span><span class="tab-label">Activity</span></div>
+        <div class="tab-item"><span class="tab-icon">⚙</span><span class="tab-label">Settings</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ENGAGEMENT -->
+  <div class="screen-group">
+    <div class="screen-label">Activity Dashboard</div>
+    <div class="phone"><div class="phone-screen">
+      <div class="status-bar"><span>9:41</span><div class="status-right"><span>🔋</span></div></div>
+      <div class="nav-bar"><span style="font-size:22px;font-weight:800">Activity</span></div>
+      <div class="content" style="padding:14px 16px;overflow:hidden;display:flex;flex-direction:column;gap:14px;">
+        <div class="stat-row">
+          <div class="stat-card"><div style="font-size:16px;margin-bottom:4px">⭐</div><div class="stat-num">14</div><div class="stat-lbl">Interested Scouts</div><div class="stat-sub">Last 8 weeks</div></div>
+          <div class="stat-card"><div style="font-size:16px;margin-bottom:4px;color:var(--info)">👁</div><div class="stat-num">87</div><div class="stat-lbl">Profile Views</div><div class="stat-sub">Last 8 weeks</div></div>
+        </div>
+        <div class="seg-control"><div class="seg-item active">Interested</div><div class="seg-item">Views</div></div>
+        <div>
+          <div class="text-md fw-600" style="margin-bottom:10px">Weekly Interested Scouts</div>
+          <div class="chart">
+            <div class="bar-col"><div class="bar" style="height:30%;background:var(--accent);opacity:0.6"></div><div class="bar-label">Apr 28</div></div>
+            <div class="bar-col"><div class="bar" style="height:50%;background:var(--accent);opacity:0.7"></div><div class="bar-label">May 5</div></div>
+            <div class="bar-col"><div class="bar" style="height:40%;background:var(--accent);opacity:0.75"></div><div class="bar-label">May 12</div></div>
+            <div class="bar-col"><div class="bar" style="height:65%;background:var(--accent);opacity:0.8"></div><div class="bar-label">May 19</div></div>
+            <div class="bar-col"><div class="bar" style="height:80%;background:var(--accent)"></div><div class="bar-label">May 26</div></div>
+          </div>
+        </div>
+        <div class="row" style="background:var(--surface-secondary);padding:10px 12px;border-radius:var(--radius-md);gap:8px;">
+          <span style="font-size:14px">🔒</span>
+          <span class="text-xs clr-tertiary" style="line-height:1.4">Scout identities are always kept private. You only see aggregate counts.</span>
+        </div>
+      </div>
+      <div class="tab-bar">
+        <div class="tab-item"><span class="tab-icon">👤</span><span class="tab-label">Profile</span></div>
+        <div class="tab-item"><span class="tab-icon">🔥</span><span class="tab-label">Discover</span></div>
+        <div class="tab-item active"><span class="tab-icon" style="color:var(--accent)">📊</span><span class="tab-label" style="color:var(--accent)">Activity</span></div>
+        <div class="tab-item"><span class="tab-icon">⚙</span><span class="tab-label">Settings</span></div>
+      </div>
+    </div></div>
+  </div>
+
+</div><!-- /athlete row -->
+
+<!-- ═══════════════════════════════ SETTINGS & UPLOAD ═══════════════════════════════ -->
+<div class="section-divider">Athlete Settings & Upload</div>
+
+<div class="screen-row">
+
+  <!-- ATHLETE SETTINGS -->
+  <div class="screen-group">
+    <div class="screen-label">Athlete Settings</div>
+    <div class="phone"><div class="phone-screen">
+      <div class="status-bar"><span>9:41</span><div class="status-right"><span>🔋</span></div></div>
+      <div class="nav-bar"><span style="font-size:22px;font-weight:800">Settings</span></div>
+      <div class="content" style="padding:0 16px;overflow:hidden;">
+        <div class="section-title-bar">Profile</div>
+        <div class="list-row"><div class="list-icon">👤</div><span class="list-label">Edit Profile</span><span style="font-size:12px;color:var(--text-tertiary)">›</span></div>
+        <div class="list-row"><div class="list-icon">🎬</div><span class="list-label">Manage Videos</span><span style="font-size:12px;color:var(--text-tertiary)">›</span></div>
+        <div class="list-row">
+          <div class="list-icon">👁</div>
+          <span class="list-label">Profile Visibility</span>
+          <div class="spacer"></div>
+          <div style="width:51px;height:31px;background:var(--accent);border-radius:16px;position:relative;"><div style="width:27px;height:27px;border-radius:14px;background:white;position:absolute;top:2px;right:2px;box-shadow:0 2px 4px rgba(0,0,0,0.3)"></div></div>
+        </div>
+        <div class="section-title-bar">Subscription</div>
+        <div class="list-row">
+          <div class="list-icon" style="background:rgba(61,214,138,.1)">✓</div>
+          <div style="flex:1">
+            <div class="list-label">Athlete Plan</div>
+            <div style="font-size:11px;color:var(--success)">Active · $4.99/mo</div>
+          </div>
+          <span style="font-size:12px;color:var(--text-tertiary)">›</span>
+        </div>
+        <div class="section-title-bar">Account</div>
+        <div class="list-row" style="flex-direction:column;align-items:flex-start;gap:2px;border:none"><span class="text-xs clr-tertiary">Email</span><span class="text-md">john@gmail.com</span></div>
+        <div class="section-title-bar">Account Actions</div>
+        <div class="list-row" style="border:none">
+          <div class="list-icon" style="background:rgba(255,107,111,.1)">🚪</div>
+          <span class="list-label" style="color:var(--error)">Sign Out</span>
+        </div>
+      </div>
+      <div class="tab-bar">
+        <div class="tab-item"><span class="tab-icon">👤</span><span class="tab-label">Profile</span></div>
+        <div class="tab-item"><span class="tab-icon">🔥</span><span class="tab-label">Discover</span></div>
+        <div class="tab-item"><span class="tab-icon">📊</span><span class="tab-label">Activity</span></div>
+        <div class="tab-item active"><span class="tab-icon" style="color:var(--accent)">⚙</span><span class="tab-label" style="color:var(--accent)">Settings</span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- VIDEO UPLOAD -->
+  <div class="screen-group">
+    <div class="screen-label">Video Upload</div>
+    <div class="phone"><div class="phone-screen">
+      <div class="status-bar"><span>9:41</span><div class="status-right"><span>🔋</span></div></div>
+      <div class="nav-bar"><span class="nav-btn">Cancel</span><span class="nav-title">Add Highlight</span><span class="text-sm clr-tertiary" style="margin-left:auto">1 of 3</span></div>
+      <div class="content" style="padding:20px 16px;display:flex;flex-direction:column;gap:16px;overflow:hidden;">
+        <div style="height:160px;border-radius:var(--radius-xl);background:var(--surface-secondary);border:2px dashed var(--border-default);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+          <div style="font-size:44px;color:var(--accent)">📹</div>
+          <div class="text-md fw-600">Tap to select video</div>
+          <div class="text-sm clr-tertiary">MP4, MOV · Up to 2 minutes</div>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column;gap:10px">
+          <div class="row"><span style="font-size:14px">📤</span><span class="text-sm fw-600">Uploading...</span><div class="spacer"></div><span class="text-sm clr-accent fw-600">67%</span></div>
+          <div style="height:6px;background:var(--surface-secondary);border-radius:var(--radius-pill);overflow:hidden"><div style="height:100%;width:67%;background:var(--accent);border-radius:var(--radius-pill)"></div></div>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Video Title (optional)</div>
+          <div class="field">Senior Season Highlights</div>
+        </div>
+        <div class="card" style="background:rgba(61,214,138,.06);border-color:rgba(61,214,138,.2)">
+          <div class="row"><span style="color:var(--success)">✓</span><div><div style="font-size:13px;font-weight:600;color:var(--text-primary)">Scouts see your first 60 seconds</div><div style="font-size:11px;color:var(--text-tertiary);margin-top:2px">Your full video is available via "Watch full reel" link</div></div></div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+</div><!-- /settings row -->
+
+<p style="text-align:center;font-size:13px;color:var(--text-tertiary);margin-top:32px">
+  ScoutSwipe · ParadoxDesignSystem · SwiftUI iOS 17 · Supabase + Mux
+</p>
+
+</body>
+</html>

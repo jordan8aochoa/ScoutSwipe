@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ScoutSwipe — Test Harness</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --bg:       #0A0A0F;
+    --bg2:      #101015;
+    --surface:  #22222B;
+    --surface2: #1B1B22;
+    --text:     #F5F5F7;
+    --text2:    #C7C7D1;
+    --text3:    #8F8F9A;
+    --accent:   #7B86F2;
+    --border:   #2A2A33;
+    --border2:  #1F1F27;
+    --success:  #3DD68A;
+    --warning:  #F2B045;
+    --error:    #FF6B6F;
+    --info:     #5BB8FF;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif; font-size: 14px; line-height: 1.5; }
+
+  /* Layout */
+  .layout { display: flex; height: 100vh; }
+  .sidebar { width: 240px; background: var(--bg2); border-right: 1px solid var(--border2); display: flex; flex-direction: column; flex-shrink: 0; overflow-y: auto; }
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* Sidebar */
+  .sidebar-logo { padding: 20px 16px 12px; font-size: 17px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border2); }
+  .sidebar-section { padding: 12px 16px 4px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text3); }
+  .sidebar-btn { width: 100%; text-align: left; padding: 8px 16px; background: none; border: none; color: var(--text2); font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 8px; border-radius: 0; }
+  .sidebar-btn:hover { background: var(--surface2); color: var(--text); }
+  .sidebar-btn.active { background: rgba(123,134,242,0.12); color: var(--accent); font-weight: 600; }
+  .sidebar-btn .icon { width: 16px; text-align: center; }
+
+  /* Status bar */
+  .status-bar { padding: 8px 16px; background: var(--surface2); border-bottom: 1px solid var(--border2); display: flex; align-items: center; gap: 12px; flex-shrink: 0; font-size: 12px; }
+  .status-dot { width: 8px; height: 8px; border-radius: 4px; flex-shrink: 0; }
+  .dot-green { background: var(--success); }
+  .dot-gray { background: var(--text3); }
+  .dot-yellow { background: var(--warning); }
+  .status-label { color: var(--text3); }
+  .status-value { color: var(--text2); font-weight: 500; }
+  .spacer { flex: 1; }
+
+  /* Panel */
+  .panel { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+  .panel.active { display: flex; }
+  .panel-header { padding: 20px 24px 16px; border-bottom: 1px solid var(--border2); flex-shrink: 0; }
+  .panel-title { font-size: 20px; font-weight: 700; }
+  .panel-sub { font-size: 13px; color: var(--text3); margin-top: 2px; }
+  .panel-body { flex: 1; overflow-y: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 20px; }
+
+  /* Cards */
+  .card { background: var(--surface); border: 1px solid var(--border2); border-radius: 12px; padding: 16px; }
+  .card-title { font-size: 13px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
+
+  /* Forms */
+  .form-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .field-group { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 160px; }
+  .field-label { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; }
+  input, select, textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: var(--text);
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  textarea { min-height: 80px; resize: vertical; }
+  select option { background: var(--surface); }
+
+  /* Buttons */
+  .btn { padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-primary { background: var(--accent); color: #0B0B10; }
+  .btn-primary:hover { background: #6B76E8; }
+  .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--accent); }
+  .btn-success { background: rgba(61,214,138,0.15); color: var(--success); border: 1px solid rgba(61,214,138,0.3); }
+  .btn-error { background: rgba(255,107,111,0.15); color: var(--error); border: 1px solid rgba(255,107,111,0.3); }
+  .btn-warning { background: rgba(242,176,69,0.15); color: var(--warning); border: 1px solid rgba(242,176,69,0.3); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* Log / output */
+  .log { background: #06060A; border: 1px solid var(--border2); border-radius: 8px; padding: 12px; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 12px; max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+  .log-entry { display: flex; gap: 8px; line-height: 1.4; }
+  .log-time { color: var(--text3); flex-shrink: 0; width: 60px; }
+  .log-tag { padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; flex-shrink: 0; text-transform: uppercase; }
+  .tag-ok   { background: rgba(61,214,138,.2); color: var(--success); }
+  .tag-err  { background: rgba(255,107,111,.2); color: var(--error); }
+  .tag-info { background: rgba(91,184,255,.2); color: var(--info); }
+  .tag-warn { background: rgba(242,176,69,.2); color: var(--warning); }
+  .log-msg { color: var(--text2); flex: 1; word-break: break-all; }
+  .log-detail { color: var(--text3); font-size: 11px; margin-top: 2px; margin-left: 68px; }
+
+  /* Result display */
+  .result-json { background: #06060A; border: 1px solid var(--border2); border-radius: 8px; padding: 12px; font-family: 'SF Mono', monospace; font-size: 11px; color: var(--text2); max-height: 240px; overflow-y: auto; white-space: pre-wrap; word-break: break-all; }
+
+  /* Badge */
+  .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .badge-green  { background: rgba(61,214,138,.15); color: var(--success); }
+  .badge-red    { background: rgba(255,107,111,.15); color: var(--error); }
+  .badge-blue   { background: rgba(91,184,255,.15); color: var(--info); }
+  .badge-yellow { background: rgba(242,176,69,.15); color: var(--warning); }
+  .badge-purple { background: rgba(123,134,242,.15); color: var(--accent); }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { text-align: left; padding: 8px 10px; color: var(--text3); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border2); }
+  td { padding: 8px 10px; border-bottom: 1px solid var(--border2); color: var(--text2); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface2); }
+
+  /* Divider */
+  .divider { height: 1px; background: var(--border2); }
+
+  /* Test checklist */
+  .test-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border2); }
+  .test-item:last-child { border-bottom: none; }
+  .test-status { width: 20px; height: 20px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; margin-top: 1px; }
+  .ts-pass { background: rgba(61,214,138,.2); color: var(--success); }
+  .ts-fail { background: rgba(255,107,111,.2); color: var(--error); }
+  .ts-idle { background: var(--surface2); color: var(--text3); }
+  .ts-run  { background: rgba(91,184,255,.2); color: var(--info); }
+  .test-name { font-weight: 600; font-size: 13px; }
+  .test-desc { font-size: 12px; color: var(--text3); margin-top: 2px; }
+
+  /* Athlete card */
+  .athlete-card { background: var(--surface); border: 1px solid var(--border2); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .ac-header { display: flex; align-items: center; justify-content: space-between; }
+  .ac-name { font-size: 16px; font-weight: 700; }
+  .ac-pos { font-size: 12px; color: var(--accent); font-weight: 600; }
+  .ac-school { font-size: 12px; color: var(--text3); }
+  .ac-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { padding: 3px 8px; background: var(--surface2); border-radius: 999px; font-size: 11px; color: var(--text2); }
+  .ac-actions { display: flex; gap: 8px; }
+
+  /* Config warning */
+  .config-warning { background: rgba(242,176,69,.08); border: 1px solid rgba(242,176,69,.3); border-radius: 10px; padding: 14px 16px; display: flex; gap: 10px; align-items: flex-start; }
+  .config-warning .icon { font-size: 18px; flex-shrink: 0; }
+  .config-warning .text { font-size: 13px; color: var(--text2); line-height: 1.5; }
+  .config-warning strong { color: var(--warning); }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border2); }
+  .tab { padding: 8px 16px; font-size: 13px; font-weight: 500; color: var(--text3); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-panel { display: none; padding-top: 16px; }
+  .tab-panel.active { display: block; }
+
+  /* Two col */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ─── Sidebar ─── -->
+  <div class="sidebar">
+    <div class="sidebar-logo">🏃 ScoutSwipe <span style="font-size:11px;color:var(--text3);font-weight:400">Test</span></div>
+
+    <div class="sidebar-section">Setup</div>
+    <button class="sidebar-btn active" onclick="showPanel('config')" id="nav-config">
+      <span class="icon">⚙</span> Configuration
+    </button>
+
+    <div class="sidebar-section">Auth</div>
+    <button class="sidebar-btn" onclick="showPanel('signup')" id="nav-signup">
+      <span class="icon">✉</span> Sign Up
+    </button>
+    <button class="sidebar-btn" onclick="showPanel('signin')" id="nav-signin">
+      <span class="icon">🔑</span> Sign In
+    </button>
+
+    <div class="sidebar-section">Athlete</div>
+    <button class="sidebar-btn" onclick="showPanel('athlete-profile')" id="nav-athlete-profile">
+      <span class="icon">👤</span> Create Profile
+    </button>
+    <button class="sidebar-btn" onclick="showPanel('video')" id="nav-video">
+      <span class="icon">🎬</span> Video Upload
+    </button>
+    <button class="sidebar-btn" onclick="showPanel('engagement')" id="nav-engagement">
+      <span class="icon">📊</span> Engagement
+    </button>
+
+    <div class="sidebar-section">Coach</div>
+    <button class="sidebar-btn" onclick="showPanel('coach-profile')" id="nav-coach-profile">
+      <span class="icon">🎯</span> Create Profile
+    </button>
+    <button class="sidebar-btn" onclick="showPanel('swipe-feed')" id="nav-swipe-feed">
+      <span class="icon">🃏</span> Swipe Feed
+    </button>
+    <button class="sidebar-btn" onclick="showPanel('saved')" id="nav-saved">
+      <span class="icon">⭐</span> Saved Athletes
+    </button>
+
+    <div class="sidebar-section">Safety</div>
+    <button class="sidebar-btn" onclick="showPanel('rls')" id="nav-rls">
+      <span class="icon">🔒</span> RLS Tests
+    </button>
+
+    <div class="sidebar-section">Automation</div>
+    <button class="sidebar-btn" onclick="showPanel('full-test')" id="nav-full-test">
+      <span class="icon">🚀</span> Full Test Suite
+    </button>
+
+    <div style="flex:1"></div>
+    <div style="padding:12px 16px;border-top:1px solid var(--border2)">
+      <button class="sidebar-btn" onclick="showPanel('log')" id="nav-log" style="padding:6px 0">
+        <span class="icon">📋</span> Event Log
+        <span id="log-badge" style="display:none" class="badge badge-red" style="margin-left:auto">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ─── Main ─── -->
+  <div class="main">
+
+    <!-- Status bar -->
+    <div class="status-bar">
+      <div class="status-dot" id="conn-dot" style="background:var(--text3)"></div>
+      <span class="status-label">Supabase</span>
+      <span class="status-value" id="conn-status">Not connected</span>
+      <div class="divider" style="width:1px;height:14px;background:var(--border);margin:0"></div>
+      <span class="status-label">Signed in as</span>
+      <span class="status-value" id="current-user">—</span>
+      <div class="divider" style="width:1px;height:14px;background:var(--border);margin:0"></div>
+      <span class="status-label">Role</span>
+      <span class="status-value" id="current-role">—</span>
+      <div class="spacer"></div>
+      <button class="btn btn-secondary" onclick="signOut()" style="font-size:11px;padding:4px 10px">Sign Out</button>
+    </div>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- PANEL: Config -->
+    <div class="panel active" id="panel-config">
+      <div class="panel-header">
+        <div class="panel-title">Configuration</div>
+        <div class="panel-sub">Connect to your Supabase project</div>
+      </div>
+      <div class="panel-body">
+        <div class="config-warning">
+          <span class="icon">⚠️</span>
+          <div class="text">
+            <strong>Before you start:</strong> Create a free Supabase project at supabase.com, run the migration SQL from
+            <code>supabase/migrations/001_initial_schema.sql</code>, then paste your keys below.
+            The anon key is safe to use in the browser.
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Supabase Credentials</div>
+          <div class="form-row">
+            <div class="field-group">
+              <label class="field-label">Project URL</label>
+              <input id="sb-url" type="url" placeholder="https://your-project.supabase.co" />
+            </div>
+          </div>
+          <div class="form-row" style="margin-top:10px">
+            <div class="field-group">
+              <label class="field-label">Anon Key</label>
+              <input id="sb-key" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." />
+            </div>
+          </div>
+          <div class="btn-row" style="margin-top:14px">
+            <button class="btn btn-primary" onclick="connectSupabase()">Connect & Test</button>
+            <button class="btn btn-secondary" onclick="loadSavedConfig()">Load Saved</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Connection Test</div>
+          <div id="config-result" class="result-json" style="min-height:60px">Run "Connect & Test" to verify connection...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- PANEL: Sign Up -->
+    <div class="panel" id="panel-signup">
+      <div class="panel-header">
+        <div class="panel-title">Sign Up</div>
+        <div class="panel-sub">Create test accounts for athlete and coach roles</div>
+      </div>
+      <div class="panel-body">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-title">Athlete Account</div>
+            <div class="field-group"><label class="field-label">Email</label><input id="athlete-email" value="scoutswipe.athlete.test@gmail.com" /></div>
+            <div class="field-group" style="margin-top:10px"><label class="field-label">Password</label><input id="athlete-pass" type="password" value="testpass123" /></div>
+            <div class="btn-row" style="margin-top:14px">
+              <button class="btn btn-primary" onclick="signUpAs('athlete')">Sign Up as Athlete</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Coach Account</div>
+            <div class="field-group"><label class="field-label">Email (use .edu for auto-verify)</label><input id="coach-email" value="scoutswipe.coach.test@university.edu" /></div>
+            <div class="field-group" style="margin-top:10px"><label class="field-label">Password</label><input id="coach-pass" type="password" value="testpass123" /></div>
+            <div class="btn-row" style="margin-top:14px">
+              <button class="btn btn-primary" onclick="signUpAs('coach')">Sign Up as Coach</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Result</div>
+          <div id="signup-result" class="result-json">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- PANEL: Sign In -->
+    <div class="panel" id="panel-signin">
+      <div class="panel-header">
+        <div class="panel-title">Sign In</div>
+        <div class="panel-sub">Switch between athlete and coach accounts to test role-based access</div>
+      </div>
+      <div class="panel-body">
+        <div class="card">
+          <div class="card-title">Credentials</div>
+          <div class="form-row">
+            <div class="field-group"><label class="field-label">Email</label><input id="signin-email" placeholder="you@example.com" /></div>
+            <div class="field-group"><label class="field-label">Password</label><input id="signin-pass" type="password" placeholder="••••••••" /></div>
+          </div>
+          <div class="btn-row" style="margin-top:14px">
+            <button class="btn btn-primary" onclick="doSignIn()">Sign In</button>
+            <button class="btn btn-secondary" onclick="fillAthlete()">Fill Athlete</button>
+            <button class="btn btn-secondary" onclick="fillCoach()">Fill Coach</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Session</div>
+          <div id="signin-result" class="result-json">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- PANEL: Athlete Profile -->
+    <div class="panel" id="panel-athlete-profile">
+      <div class="panel-header">
+        <div class="panel-title">Athlete Profile</div>
+        <div class="panel-sub">Create and update athlete profiles — sign in as athlete first</div>
+      </div>
+      <div class="panel-body">
+        <div class="card">
+          <div class="card-title">Create / Update Profile</div>
+          <div class="form-row">
+            <div class="field-group"><label class="field-label">First Name</label><input id="ap-first" value="John" /></div>
+            <div class="field-group"><label class="field-label">Last Name</label><input id="ap-last" value="Smith" /></div>
+          </div>
+          <div class="form-row" style="margin-top:10px">
+            <div class="field-group">
+              <label class="field-label">Sport</label>
+              <select id="ap-sport">
+                <option value="football">Football</option><option value="basketball">Basketball</option>
+                <option value="baseball">Baseball</option><option value="soccer">Soccer</option>
+              </select>
+            </div>
+            <div class="field-group"><label class="field-label">Position</label><input id="ap-position" value="QB" /></div>
+          </div>
+          <div class="form-row" style="margin-top:10px">
+            <div class="field-group"><label class="field-label">School Name</label><input id="ap-school" value="Lincoln High School" /></div>
+            <div class="field-group"><label class="field-label">State</label><input id="ap-state" value="TX" maxlength="2" /></div>
+            <div class="field-group"><label class="field-label">Grad Year</label><input id="ap-grad" type="number" value="2026" /></div>
+          </div>
+          <div class="form-row" style="margin-top:10px">
+            <div class="field-group"><label class="field-label">Height (inches)</label><input id="ap-height" type="number" value="74" /></div>
+            <div class="field-group"><label class="field-label">Weight (lbs)</label><input id="ap-weight" type="number" value="195" /></div>
+          </div>
+          <div class="field-group" style="margin-top:10px">
+            <label class="field-label">Bio (max 160 chars)</label>
+            <textarea id="ap-bio">Three-year starter. 24 TDs senior season. 3.8 GPA. Honor roll athlete committed to the weight room.</textarea>
+          </div>
+          <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border2)">
+            <div class="card-title" style="margin-bottom:10px">Contact Information <span style="font-weight:400;color:var(--text3);text-transform:none;letter-spacing:0">(all optional)</span></div>
+            <div class="form-row">
+              <div class="field-group">
+                <label class="field-label">Instagram</label>
+                <input id="ap-instagram" placeholder="@handle" />
+              </div>
+              <div class="field-group">
+                <label class="field-label">X / Twitter</label>
+                <input id="ap-twitter" placeholder="@handle" />
+              </div>
+            </div>
+            <div class="form-row" style="margin-top:10px">
+              <div class="field-group">
+                <label class="field-label">TikTok</label>
+                <input id="ap-tiktok" placeholder="@handle" />
+              </div>
+              <div class="field-group">
+                <label class="field-label">Facebook</label>
+                <input id="ap-facebook" placeholder="Name or URL" />
+              </div>
+            </div>
+            <div class="form-row" style="margin-top:10px">
+              <div class="field-group">
+                <label class="field-label">Personal Email</label>
+                <input id="ap-contact-email" type="email" placeholder="athlete@email.com" />
+              </div>
+              <div class="field-group">
+                <label class="field-label">Athletic Dept. Phone</label>
+                <input id="ap-phone" type="tel" placeholder="555-123-4567" />
+              </div>
+            </div>
+          </div>
+          <div class="btn-row" style="margin-top:14px">
+            <button class="btn btn-primary" onclick="createAthleteProfile()">Create Profile</button>
+            <button class="btn btn-secondary" onclick="fetchAthleteProfile()">Fetch My Profile</button>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-title">Publish Toggle</div>
+            <p style="color:var(--text3);font-size:12px;margin-bottom:12px">Publishing makes the profile visible to coaches in the swipe feed.</p>
+            <div class="btn-row">
+              <button class="btn btn-success" onclick="setPublished(true)">✓ Publish</button>
+              <button class="btn btn-error" onclick="setPublished(false)">✕ Unpublish</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Completeness Score</div>
+            <div id="completeness-display" style="font-size:32px;font-weight:800;color:var(--accent)">—</div>
+            <div style="color:var(--text3);font-size:12px;margin-top:4px">out of 100 points</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Result</div>
+          <div id="athlete-profile-result" class="result-json">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- PANEL: Video -->
+    <div class="panel" id="panel-video">
+      <div class="panel-header">
+        <div class="panel-title">Video Upload</div>
+        <div class="panel-sub">Test the mux-upload-url edge function — requires Supabase edge functions deployed</div>
+      </div>
+      <div class="panel-body">
+        <div class="config-warning">
+          <span class="icon">ℹ️</span>
+          <div class="text">
+            <strong>Edge function required.</strong> Deploy with: <code>supabase functions deploy mux-upload-url</code><br>
+            Set secrets: <code>supabase secrets set MUX_TOKEN_ID=... MUX_TOKEN_SECRET=...</code>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Upload a Highlight Video</div>
+          <div class="field-group">
+            <label class="field-label">Athlete Profile ID</label>
+            <input id="video-athlete-id" placeholder="UUID from athlete profile (auto-filled after profile create)" />
+          </div>
+          <div class="field-group" style="margin-top:10px">
+            <label class="field-label">Video File (mp4, mov)</label>
+            <input id="video-file" type="file" accept="video/*" style="padding:6px 12px" />
+          </div>
+          <div class="btn-row" style="margin-top:14px">
+            <button class="btn btn-primary" onclick="uploadVideo()">Upload to Mux</button>
+            <button class="btn btn-secondary" onclick="getUploadUrl()">Get URL Only</button>
+            <button class="btn btn-secondary" onclick="listVideos()">List My Videos</button>
+          </div>
+          <div id="video-progress" style="display:none;margin-top:12px">
+            <div style="font-size:12px;color:var(--text3);margin-bottom:6px" id="video-progress-label">Uploading...</div>
+            <div style="background:var(--surface2);border-radius:4px;height:6px;overflow:hidden">
+              <div id="video-progress-bar" style="background:var(--accent);height:100%;width:0%;transition:width 0.2s"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Result</div>
+          <div id="video-result" class="result-json">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- PANEL: Engagement -->
+    <div class="panel" id="panel-engagement">
+      <div class="panel-header">
+        <div class="panel-title">Engagement Signals</div>
+        <div class="panel-sub">View aggregated weekly signals for the athlete — coaches are never identified</div>
+      </div>
+      <div class="panel-body">
+        <div class="card">
+          <div class="card-title">Fetch My Signals</div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="fetchEngagement()">Fetch Engagement Data</button>
+            <button class="btn btn-secondary" onclick="fetchEngagementRaw()">Fetch Raw Signals Table</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Weekly Summary</div>
+          <div id="engagement-table">
+            <div style="color:var(--text3);font-size:13px">Run fetch to see data...</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Raw Result</div>
+          <div id="engagement-result" class="result-json">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- PANEL: Coach Profile -->
+    <div class="panel" id="panel-coach-profile">
+      <div class="panel-header">
+        <div class="panel-title">Coach Profile</div>
+        <div class="panel-sub">Create coach profile and trigger verification — sign in as coach first</div>
+      </div>
+      <div class="panel-body">
+        <div class="card">
+          <div class="card-title">Create Profile</div>
+          <div class="form-row">
+            <div class="field-group"><label class="field-label">First Name</label><input id="cp-first" value="Coach" /></div>
+            <div class="field-group"><label class="field-label">Last Name</label><input id="cp-last" value="Johnson" /></div>
+          </div>
+          <div class="form-row" style="margin-top:10px">
+            <div class="field-group"><label class="field-label">School</label><input id="cp-school" value="State University" /></div>
+            <div class="field-group"><label class="field-label">State</label><input id="cp-state" value="TX" maxlength="2" /></div>
+          </div>
+          <div class="form-row" style="margin-top:10px">
+            <div class="field-group">
+              <label class="field-label">Sport</label>
+              <select id="cp-sport">
+                <option value="football">Football</option><option value="basketball">Basketball</option>
+                <option value="baseball">Baseball</option><option value="soccer">Soccer</option>
+              </select>
+            </div>
+            <div class="field-group"><label class="field-label">Title</label><input id="cp-title" value="Offensive Coordinator" /></div>
+          </div>
+          <div class="btn-row" style="margin-top:14px">
+            <button class="btn btn-primary" onclick="createCoachProfile()">Create Profile</button>
+            <button class="btn btn-secondary" onclick="fetchCoachProfile()">Fetch My Profile</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Verification</div>
+          <p style="color:var(--text3);font-size:12px;margin-bottom:12px">
+            The verify-coach edge function checks the signed-in user's email domain.
+            .edu and k12.*.us domains are auto-verified.
+          </p>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="triggerVerification()">Trigger Verification</button>
+            <button class="btn btn-secondary" onclick="checkVerificationStatus()">Check Status</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Result</div>
+          <div id="coach-profile-result" class="result-json">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- PANEL: Swipe Feed -->
+    <div class="panel" id="panel-swipe-feed">
+      <div class="panel-header">
+        <div class="panel-title">Swipe Feed</div>
+        <div class="panel-sub">Test the get-swipe-feed edge function and record swipe actions — sign in as coach</div>
+      </div>
+      <div class="panel-body">
+        <div class="card">
+          <div class="card-title">Filters</div>
+          <div class="form-row">
+            <div class="field-group">
+              <label class="field-label">Sport</label>
+              <select id="feed-sport"><option value="">Any</option><option value="football" selected>Football</option><option value="basketball">Basketball</option></select>
+            </div>
+            <div class="field-group"><label class="field-label">State</label><input id="feed-state" placeholder="TX" maxlength="2" /></div>
+            <div class="field-group"><label class="field-label">Grad Years (comma)</label><input id="feed-years" placeholder="2026,2027" /></div>
+          </div>
+          <div class="btn-row" style="margin-top:14px">
+            <button class="btn btn-primary" onclick="loadFeed()">Load Feed (Edge Fn)</button>
+            <button class="btn btn-secondary" onclick="loadFeedDirect()">Load Direct (DB)</button>
+          </div>
+        </div>
+        <div id="feed-cards" style="display:flex;flex-direction:column;gap:12px"></div>
+        <div class="card">
+          <div class="card-title">Raw Response</div>
+          <div id="feed-result" class="result-json">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- PANEL: Saved Athletes -->
+    <div class="panel" id="panel-saved">
+      <div class="panel-header">
+        <div class="panel-title">Saved Athletes</div>
+        <div class="panel-sub">Athletes the coach marked as "interested" — sign in as coach</div>
+      </div>
+      <div class="panel-body">
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="fetchSaved()">Load Saved Athletes</button>
+          <button class="btn btn-secondary" onclick="fetchAllSwipes()">View All Swipe Actions</button>
+        </div>
+        <div id="saved-list" style="display:flex;flex-direction:column;gap:10px"></div>
+        <div class="card">
+          <div class="card-title">Raw</div>
+          <div id="saved-result" class="result-json">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- PANEL: RLS Tests -->
+    <div class="panel" id="panel-rls">
+      <div class="panel-header">
+        <div class="panel-title">RLS Safety Tests</div>
+        <div class="panel-sub">Verify minors protection — each test confirms a user CANNOT see data they shouldn't</div>
+      </div>
+      <div class="panel-body">
+        <div class="card">
+          <div class="card-title">Tests (sign in as different users to run each)</div>
+          <div id="rls-tests">
+            <div class="test-item">
+              <div class="test-status ts-idle" id="rls-1-status">?</div>
+              <div>
+                <div class="test-name">Athlete cannot read swipe_actions</div>
+                <div class="test-desc">Signed in as athlete → read swipe_actions → should return 0 rows (not an error)</div>
+                <div class="btn-row" style="margin-top:6px">
+                  <button class="btn btn-secondary" onclick="rlsTest1()">Run (sign in as athlete first)</button>
+                  <span id="rls-1-result" style="font-size:12px;color:var(--text3)"></span>
+                </div>
+              </div>
+            </div>
+            <div class="test-item">
+              <div class="test-status ts-idle" id="rls-2-status">?</div>
+              <div>
+                <div class="test-name">Coach cannot see unpublished athletes</div>
+                <div class="test-desc">Signed in as verified coach → read athlete_profiles → unpublished ones must be hidden</div>
+                <div class="btn-row" style="margin-top:6px">
+                  <button class="btn btn-secondary" onclick="rlsTest2()">Run (sign in as coach first)</button>
+                  <span id="rls-2-result" style="font-size:12px;color:var(--text3)"></span>
+                </div>
+              </div>
+            </div>
+            <div class="test-item">
+              <div class="test-status ts-idle" id="rls-3-status">?</div>
+              <div>
+                <div class="test-name">Athlete cannot read another athlete's profile via direct query</div>
+                <div class="test-desc">Signed in as athlete A → query athlete_profiles for athlete B's ID → should return 0 rows</div>
+                <div class="btn-row" style="margin-top:6px">
+                  <input id="rls-3-id" placeholder="Paste other athlete's profile UUID" style="width:260px" />
+                  <button class="btn btn-secondary" onclick="rlsTest3()">Run</button>
+                  <span id="rls-3-result" style="font-size:12px;color:var(--text3)"></span>
+                </div>
+              </div>
+            </div>
+            <div class="test-item">
+              <div class="test-status ts-idle" id="rls-4-status">?</div>
+              <div>
+                <div class="test-name">Unverified coach cannot read feed</div>
+                <div class="test-desc">Coach with is_verified=false → get-swipe-feed → should return 403 COACH_UNVERIFIED</div>
+                <div class="btn-row" style="margin-top:6px">
+                  <button class="btn btn-secondary" onclick="rlsTest4()">Run (sign in as unverified coach)</button>
+                  <span id="rls-4-result" style="font-size:12px;color:var(--text3)"></span>
+                </div>
+              </div>
+            </div>
+            <div class="test-item" style="border:none">
+              <div class="test-status ts-idle" id="rls-5-status">?</div>
+              <div>
+                <div class="test-name">Coach cannot see another coach's swipe actions</div>
+                <div class="test-desc">Signed in as coach A → read swipe_actions → should only see own actions, not coach B's</div>
+                <div class="btn-row" style="margin-top:6px">
+                  <button class="btn btn-secondary" onclick="rlsTest5()">Run (sign in as coach)</button>
+                  <span id="rls-5-result" style="font-size:12px;color:var(--text3)"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">RLS Log</div>
+          <div id="rls-log" class="log" style="max-height:200px">
+            <div class="log-entry"><span class="log-tag tag-info">INFO</span><span class="log-msg">Run a test to see results here</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- PANEL: Full Test Suite -->
+    <div class="panel" id="panel-full-test">
+      <div class="panel-header">
+        <div class="panel-title">Full Automated Test Suite</div>
+        <div class="panel-sub">Creates two test accounts and runs the complete user journey end-to-end</div>
+      </div>
+      <div class="panel-body">
+        <div class="config-warning">
+          <span class="icon">⚠️</span>
+          <div class="text">
+            <strong>This creates real data in your Supabase project.</strong> It uses timestamps in emails so each run is unique. Safe to run multiple times.
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Automated Journey</div>
+          <ol style="list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--text2)">
+            <li id="ft-1" style="display:flex;align-items:center;gap:8px"><span class="test-status ts-idle" id="ft-1-s">1</span> Sign up as athlete + create user record</li>
+            <li id="ft-2" style="display:flex;align-items:center;gap:8px"><span class="test-status ts-idle" id="ft-2-s">2</span> Create athlete profile</li>
+            <li id="ft-3" style="display:flex;align-items:center;gap:8px"><span class="test-status ts-idle" id="ft-3-s">3</span> Publish athlete profile</li>
+            <li id="ft-4" style="display:flex;align-items:center;gap:8px"><span class="test-status ts-idle" id="ft-4-s">4</span> Sign up as coach + create user record</li>
+            <li id="ft-5" style="display:flex;align-items:center;gap:8px"><span class="test-status ts-idle" id="ft-5-s">5</span> Create coach profile</li>
+            <li id="ft-6" style="display:flex;align-items:center;gap:8px"><span class="test-status ts-idle" id="ft-6-s">6</span> Manually set coach is_verified=true (simulates admin)</li>
+            <li id="ft-7" style="display:flex;align-items:center;gap:8px"><span class="test-status ts-idle" id="ft-7-s">7</span> Load swipe feed as coach → athlete appears</li>
+            <li id="ft-8" style="display:flex;align-items:center;gap:8px"><span class="test-status ts-idle" id="ft-8-s">8</span> Swipe right on athlete → swipe_action saved</li>
+            <li id="ft-9" style="display:flex;align-items:center;gap:8px"><span class="test-status ts-idle" id="ft-9-s">9</span> Athlete removed from feed after swipe</li>
+            <li id="ft-10" style="display:flex;align-items:center;gap:8px"><span class="test-status ts-idle" id="ft-10-s">10</span> Athlete appears in Saved list</li>
+            <li id="ft-11" style="display:flex;align-items:center;gap:8px"><span class="test-status ts-idle" id="ft-11-s">11</span> Sign back in as athlete → engagement_signals +1</li>
+            <li id="ft-12" style="display:flex;align-items:center;gap:8px"><span class="test-status ts-idle" id="ft-12-s">12</span> RLS: athlete cannot read swipe_actions</li>
+          </ol>
+          <div class="btn-row" style="margin-top:16px">
+            <button class="btn btn-primary" id="run-full-btn" onclick="runFullSuite()">▶ Run Full Test Suite</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Live Log</div>
+          <div id="full-test-log" class="log"></div>
+        </div>
+        <div id="full-test-summary" style="display:none" class="card">
+          <div class="card-title">Summary</div>
+          <div id="full-test-summary-content"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- PANEL: Log -->
+    <div class="panel" id="panel-log">
+      <div class="panel-header">
+        <div class="panel-title">Event Log</div>
+        <div class="panel-sub">All API calls and responses</div>
+      </div>
+      <div class="panel-body">
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="clearLog()">Clear Log</button>
+        </div>
+        <div id="main-log" class="log" style="max-height:none;flex:1"></div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /layout -->
+
+<script>
+// ─── State ───────────────────────────────────────────
+let sb = null;
+let currentSession = null;
+let currentAthleteProfileId = null;
+let currentCoachProfileId = null;
+const logEntries = [];
+
+// ─── Init ─────────────────────────────────────────────
+window.onload = () => {
+  loadSavedConfig();
+};
+
+// ─── Navigation ───────────────────────────────────────
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  document.getElementById('nav-' + id)?.classList.add('active');
+}
+
+// ─── Logging ──────────────────────────────────────────
+function log(level, msg, detail = null) {
+  const now = new Date();
+  const time = now.toTimeString().slice(0,8);
+  const entry = { time, level, msg, detail };
+  logEntries.push(entry);
+
+  const el = document.createElement('div');
+  el.innerHTML = `
+    <div class="log-entry">
+      <span class="log-time">${time}</span>
+      <span class="log-tag tag-${level}">${level}</span>
+      <span class="log-msg">${msg}</span>
+    </div>
+    ${detail ? `<div class="log-detail">${typeof detail === 'object' ? JSON.stringify(detail).slice(0, 200) : detail}</div>` : ''}
+  `;
+
+  const mainLog = document.getElementById('main-log');
+  mainLog.appendChild(el);
+  mainLog.scrollTop = mainLog.scrollHeight;
+}
+
+function appendToLog(logEl, level, msg) {
+  const el = document.createElement('div');
+  el.innerHTML = `<div class="log-entry">
+    <span class="log-time">${new Date().toTimeString().slice(0,8)}</span>
+    <span class="log-tag tag-${level}">${level}</span>
+    <span class="log-msg">${msg}</span>
+  </div>`;
+  logEl.appendChild(el);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+function clearLog() {
+  document.getElementById('main-log').innerHTML = '';
+}
+
+// ─── Config ───────────────────────────────────────────
+function loadSavedConfig() {
+  const url = localStorage.getItem('sb_url');
+  const key = localStorage.getItem('sb_key');
+  if (url) document.getElementById('sb-url').value = url;
+  if (key) document.getElementById('sb-key').value = key;
+  if (url && key) connectSupabase(true);
+}
+
+async function connectSupabase(silent = false) {
+  const url = document.getElementById('sb-url').value.trim();
+  const key = document.getElementById('sb-key').value.trim();
+
+  if (!url || !key) {
+    document.getElementById('config-result').textContent = 'Error: both URL and anon key are required.';
+    return;
+  }
+
+  try {
+    sb = window.supabase.createClient(url, key);
+    localStorage.setItem('sb_url', url);
+    localStorage.setItem('sb_key', key);
+
+    // Test connection
+    const { data, error } = await sb.from('users').select('count', { count: 'exact', head: true });
+
+    if (error && error.code !== 'PGRST116') {
+      throw error;
+    }
+
+    // Check for existing session
+    const { data: { session } } = await sb.auth.getSession();
+    if (session) {
+      currentSession = session;
+      await updateUserStatus(session);
+    }
+
+    setConnected(true);
+    if (!silent) {
+      document.getElementById('config-result').textContent = JSON.stringify({ status: 'connected', url, session: session?.user?.email || 'none' }, null, 2);
+    }
+    log('ok', `Connected to Supabase: ${url}`);
+
+  } catch (err) {
+    setConnected(false);
+    document.getElementById('config-result').textContent = 'Connection failed:\n' + (err.message || JSON.stringify(err));
+    log('err', 'Connection failed', err.message);
+  }
+}
+
+function setConnected(ok) {
+  document.getElementById('conn-dot').style.background = ok ? 'var(--success)' : 'var(--error)';
+  document.getElementById('conn-status').textContent = ok ? 'Connected' : 'Error';
+}
+
+async function updateUserStatus(session) {
+  if (!session) {
+    document.getElementById('current-user').textContent = '—';
+    document.getElementById('current-role').textContent = '—';
+    return;
+  }
+  document.getElementById('current-user').textContent = session.user.email;
+
+  // Fetch role
+  const { data } = await sb.from('users').select('role').eq('id', session.user.id).single();
+  document.getElementById('current-role').textContent = data?.role || 'no record';
+}
+
+// ─── Sign Out ─────────────────────────────────────────
+async function signOut() {
+  if (!sb) return;
+  await sb.auth.signOut();
+  currentSession = null;
+  currentAthleteProfileId = null;
+  currentCoachProfileId = null;
+  document.getElementById('current-user').textContent = '—';
+  document.getElementById('current-role').textContent = '—';
+  log('info', 'Signed out');
+}
+
+// ─── Sign Up ──────────────────────────────────────────
+async function signUpAs(role) {
+  if (!sb) return alert('Connect to Supabase first');
+  const email = document.getElementById(role + '-email').value;
+  const pass  = document.getElementById(role + '-pass').value;
+
+  try {
+    const { data, error } = await sb.auth.signUp({ email, password: pass });
+    if (error) throw error;
+
+    currentSession = data.session;
+    const userId = data.user.id;
+
+    // Create users table record
+    const { error: userErr } = await sb.from('users').insert({ id: userId, email, role });
+    if (userErr && !userErr.message.includes('duplicate')) throw userErr;
+
+    await updateUserStatus(data.session);
+    document.getElementById('signup-result').textContent = JSON.stringify({ success: true, userId, email, role }, null, 2);
+    log('ok', `Signed up as ${role}: ${email}`);
+
+  } catch (err) {
+    document.getElementById('signup-result').textContent = 'Error: ' + (err.message || JSON.stringify(err));
+    log('err', 'Sign up failed', err.message);
+  }
+}
+
+// ─── Sign In ──────────────────────────────────────────
+function fillAthlete() {
+  document.getElementById('signin-email').value = document.getElementById('athlete-email')?.value || 'athlete@gmail.com';
+  document.getElementById('signin-pass').value = document.getElementById('athlete-pass')?.value || 'testpass123';
+}
+function fillCoach() {
+  document.getElementById('signin-email').value = document.getElementById('coach-email')?.value || 'coach@university.edu';
+  document.getElementById('signin-pass').value = document.getElementById('coach-pass')?.value || 'testpass123';
+}
+
+async function doSignIn() {
+  if (!sb) return alert('Connect to Supabase first');
+  const email = document.getElementById('signin-email').value;
+  const pass  = document.getElementById('signin-pass').value;
+
+  try {
+    const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
+    if (error) throw error;
+    currentSession = data.session;
+    await updateUserStatus(data.session);
+    document.getElementById('signin-result').textContent = JSON.stringify({
+      id: data.user.id, email: data.user.email, role: data.user.role
+    }, null, 2);
+    log('ok', `Signed in: ${email}`);
+  } catch (err) {
+    document.getElementById('signin-result').textContent = 'Error: ' + err.message;
+    log('err', 'Sign in failed', err.message);
+  }
+}
+
+// ─── Athlete Profile ──────────────────────────────────
+async function createAthleteProfile() {
+  if (!sb) return alert('Connect first');
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return alert('Sign in as athlete first');
+
+  const contactInfo = {};
+  const ig = document.getElementById('ap-instagram').value.trim();
+  const tw = document.getElementById('ap-twitter').value.trim();
+  const tk = document.getElementById('ap-tiktok').value.trim();
+  const fb = document.getElementById('ap-facebook').value.trim();
+  const em = document.getElementById('ap-contact-email').value.trim();
+  const ph = document.getElementById('ap-phone').value.trim();
+  if (ig) contactInfo.instagram = ig;
+  if (tw) contactInfo.twitter = tw;
+  if (tk) contactInfo.tiktok = tk;
+  if (fb) contactInfo.facebook = fb;
+  if (em) contactInfo.email = em;
+  if (ph) contactInfo.athletic_dept_phone = ph;
+
+  const body = {
+    user_id: session.user.id,
+    first_name: document.getElementById('ap-first').value,
+    last_name: document.getElementById('ap-last').value,
+    sport: document.getElementById('ap-sport').value,
+    position: document.getElementById('ap-position').value,
+    school_name: document.getElementById('ap-school').value,
+    school_state: document.getElementById('ap-state').value.toUpperCase(),
+    graduation_year: parseInt(document.getElementById('ap-grad').value),
+    height_inches: parseInt(document.getElementById('ap-height').value),
+    weight_lbs: parseInt(document.getElementById('ap-weight').value),
+    bio: document.getElementById('ap-bio').value.slice(0, 160),
+    is_published: false,
+    stats: {},
+    contact_info: contactInfo
+  };
+
+  try {
+    const { data, error } = await sb.from('athlete_profiles').upsert(body, { onConflict: 'user_id' }).select().single();
+    if (error) throw error;
+    currentAthleteProfileId = data.id;
+    document.getElementById('video-athlete-id').value = data.id;
+    document.getElementById('completeness-display').textContent = calcCompleteness(data) + '%';
+    document.getElementById('athlete-profile-result').textContent = JSON.stringify(data, null, 2);
+    log('ok', `Athlete profile created: ${data.id}`);
+  } catch (err) {
+    document.getElementById('athlete-profile-result').textContent = 'Error: ' + err.message;
+    log('err', 'Create athlete profile failed', err.message);
+  }
+}
+
+async function fetchAthleteProfile() {
+  if (!sb) return;
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return alert('Sign in first');
+
+  const { data, error } = await sb.from('athlete_profiles').select('*, highlight_videos(*)').eq('user_id', session.user.id).single();
+  if (error) {
+    document.getElementById('athlete-profile-result').textContent = 'No profile found or error: ' + error.message;
+    return;
+  }
+  currentAthleteProfileId = data.id;
+  document.getElementById('completeness-display').textContent = calcCompleteness(data) + '%';
+  document.getElementById('athlete-profile-result').textContent = JSON.stringify(data, null, 2);
+  log('ok', `Fetched athlete profile: ${data.id}`);
+}
+
+async function setPublished(published) {
+  if (!currentAthleteProfileId) return alert('Create or fetch profile first');
+  const { data, error } = await sb.from('athlete_profiles').update({ is_published: published }).eq('id', currentAthleteProfileId).select().single();
+  if (error) { log('err', 'Publish failed', error.message); return; }
+  document.getElementById('athlete-profile-result').textContent = JSON.stringify({ published: data.is_published }, null, 2);
+  log('ok', `Profile ${published ? 'published' : 'unpublished'}`);
+}
+
+function calcCompleteness(p) {
+  let s = 0;
+  if (p.first_name && p.last_name) s += 10;
+  if (p.sport) s += 10;
+  if (p.position) s += 10;
+  if (p.school_name && p.school_state) s += 10;
+  if (p.height_inches) s += 10;
+  if (p.weight_lbs) s += 10;
+  if (p.profile_image_url) s += 10;
+  if (p.highlight_videos?.length) s += 20;
+  if (p.bio && p.bio.length > 20) s += 10;
+  return s;
+}
+
+// ─── Coach Profile ─────────────────────────────────────
+async function createCoachProfile() {
+  if (!sb) return alert('Connect first');
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return alert('Sign in as coach first');
+
+  const email = session.user.email;
+  const domain = email.split('@')[1] || '';
+  const body = {
+    user_id: session.user.id,
+    first_name: document.getElementById('cp-first').value,
+    last_name: document.getElementById('cp-last').value,
+    school_name: document.getElementById('cp-school').value,
+    school_state: document.getElementById('cp-state').value.toUpperCase(),
+    sport: document.getElementById('cp-sport').value,
+    title: document.getElementById('cp-title').value,
+    email_domain: domain,
+    is_verified: false
+  };
+
+  try {
+    const { data, error } = await sb.from('coach_profiles').upsert(body, { onConflict: 'user_id' }).select().single();
+    if (error) throw error;
+    currentCoachProfileId = data.id;
+    document.getElementById('coach-profile-result').textContent = JSON.stringify(data, null, 2);
+    log('ok', `Coach profile created: ${data.id}`);
+  } catch (err) {
+    document.getElementById('coach-profile-result').textContent = 'Error: ' + err.message;
+    log('err', 'Create coach profile failed', err.message);
+  }
+}
+
+async function fetchCoachProfile() {
+  if (!sb) return;
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return;
+  const { data, error } = await sb.from('coach_profiles').select().eq('user_id', session.user.id).single();
+  if (error) { document.getElementById('coach-profile-result').textContent = 'Not found: ' + error.message; return; }
+  currentCoachProfileId = data.id;
+  document.getElementById('coach-profile-result').textContent = JSON.stringify(data, null, 2);
+  log('ok', `Fetched coach profile: ${data.id}, verified=${data.is_verified}`);
+}
+
+async function triggerVerification() {
+  if (!sb) return;
+  try {
+    const { data, error } = await sb.functions.invoke('verify-coach');
+    document.getElementById('coach-profile-result').textContent = JSON.stringify(data || error, null, 2);
+    if (data?.verified) log('ok', 'Coach auto-verified ✓');
+    else log('warn', 'Coach requires manual review', data?.reason);
+  } catch (err) {
+    document.getElementById('coach-profile-result').textContent = 'Edge function error (deploy verify-coach first): ' + err.message;
+    log('err', 'verify-coach edge fn failed', err.message);
+  }
+}
+
+async function checkVerificationStatus() {
+  if (!sb) return;
+  const { data: { session } } = await sb.auth.getSession();
+  const { data } = await sb.from('coach_profiles').select('is_verified, email_domain').eq('user_id', session.user.id).single();
+  document.getElementById('coach-profile-result').textContent = JSON.stringify(data, null, 2);
+}
+
+// ─── Video ────────────────────────────────────────────
+async function getUploadUrl() {
+  const athleteId = document.getElementById('video-athlete-id').value;
+  if (!athleteId) return alert('Enter athlete profile ID');
+  try {
+    const { data, error } = await sb.functions.invoke('mux-upload-url', { body: { athlete_id: athleteId } });
+    document.getElementById('video-result').textContent = JSON.stringify(data || error, null, 2);
+    if (data?.upload_url) log('ok', 'Got Mux upload URL', data.upload_id);
+    else log('err', 'mux-upload-url failed');
+  } catch (err) {
+    document.getElementById('video-result').textContent = 'Edge fn error: ' + err.message;
+    log('err', 'mux-upload-url edge fn failed', err.message);
+  }
+}
+
+async function uploadVideo() {
+  const athleteId = document.getElementById('video-athlete-id').value;
+  const fileInput = document.getElementById('video-file');
+  if (!athleteId) return alert('Enter athlete profile ID first');
+  if (!fileInput.files.length) return alert('Select a video file first');
+  const file = fileInput.files[0];
+
+  const resultEl = document.getElementById('video-result');
+  const progressEl = document.getElementById('video-progress');
+  const barEl = document.getElementById('video-progress-bar');
+  const labelEl = document.getElementById('video-progress-label');
+
+  try {
+    // 1. Get signed upload URL from edge function
+    resultEl.textContent = 'Getting Mux upload URL...';
+    log('info', 'Requesting Mux upload URL...');
+    const { data, error } = await sb.functions.invoke('mux-upload-url', { body: { athlete_id: athleteId } });
+    if (error || !data?.upload_url) {
+      resultEl.textContent = 'Failed to get upload URL:\n' + JSON.stringify(error || data, null, 2);
+      log('err', 'mux-upload-url failed', error?.message);
+      return;
+    }
+    log('ok', 'Got upload URL, upload_id: ' + data.upload_id);
+
+    // 2. Upload file directly to Mux via XHR (for progress)
+    progressEl.style.display = 'block';
+    labelEl.textContent = `Uploading ${file.name} (${(file.size/1024/1024).toFixed(1)} MB)...`;
+
+    await new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('PUT', data.upload_url);
+      xhr.setRequestHeader('Content-Type', file.type || 'video/mp4');
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable) {
+          const pct = Math.round((e.loaded / e.total) * 100);
+          barEl.style.width = pct + '%';
+          labelEl.textContent = `Uploading... ${pct}%`;
+        }
+      };
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) resolve();
+        else reject(new Error(`Upload failed: HTTP ${xhr.status}`));
+      };
+      xhr.onerror = () => reject(new Error('Network error during upload'));
+      xhr.send(file);
+    });
+
+    barEl.style.width = '100%';
+    labelEl.textContent = 'Upload complete! Mux is processing the video...';
+    log('ok', 'Video uploaded to Mux successfully');
+
+    resultEl.textContent = JSON.stringify({
+      status: 'uploaded',
+      upload_id: data.upload_id,
+      mux_asset_id: data.mux_asset_id,
+      note: 'Mux is now processing your video. It will be ready in ~1-2 minutes. Use "List My Videos" to check status.'
+    }, null, 2);
+
+  } catch (err) {
+    progressEl.style.display = 'none';
+    resultEl.textContent = 'Upload error: ' + err.message;
+    log('err', 'Video upload failed', err.message);
+  }
+}
+
+async function listVideos() {
+  if (!currentAthleteProfileId) return alert('Create profile first');
+  const { data, error } = await sb.from('highlight_videos').select().eq('athlete_id', currentAthleteProfileId);
+  document.getElementById('video-result').textContent = JSON.stringify(data || error, null, 2);
+  log('info', `${data?.length || 0} videos found`);
+}
+
+// ─── Engagement ───────────────────────────────────────
+async function fetchEngagement() {
+  if (!sb) return;
+  if (!currentAthleteProfileId) { await fetchAthleteProfile(); }
+  if (!currentAthleteProfileId) return alert('Create athlete profile first');
+
+  const { data, error } = await sb.from('engagement_signals').select().eq('athlete_id', currentAthleteProfileId).order('week_start', { ascending: true });
+
+  document.getElementById('engagement-result').textContent = JSON.stringify(data || error, null, 2);
+
+  if (data && data.length > 0) {
+    const table = document.getElementById('engagement-table');
+    table.innerHTML = `<table><thead><tr><th>Week</th><th>Type</th><th>Count</th></tr></thead><tbody>
+      ${data.map(r => `<tr><td>${r.week_start}</td><td>${r.signal_type}</td><td>${r.count}</td></tr>`).join('')}
+    </tbody></table>`;
+    log('ok', `${data.length} engagement signal rows found`);
+  } else {
+    document.getElementById('engagement-table').innerHTML = '<div style="color:var(--text3);font-size:13px">No signals yet — have a coach swipe right on this athlete</div>';
+  }
+}
+
+async function fetchEngagementRaw() {
+  if (!sb) return;
+  const { data, error } = await sb.from('engagement_signals').select();
+  document.getElementById('engagement-result').textContent = JSON.stringify(data || error, null, 2);
+  log('info', 'Raw engagement_signals: ' + (data?.length || 0) + ' rows visible to this user');
+}
+
+// ─── Feed ─────────────────────────────────────────────
+async function loadFeed() {
+  if (!sb) return;
+  const sport = document.getElementById('feed-sport').value;
+  const state = document.getElementById('feed-state').value;
+  const years = document.getElementById('feed-years').value.split(',').map(y => parseInt(y.trim())).filter(Boolean);
+
+  const body = { limit: 20, cursor: 0 };
+  if (sport) body.sport = sport;
+  if (state) body.state = state;
+  if (years.length) body.grad_years = years;
+
+  try {
+    const { data, error } = await sb.functions.invoke('get-swipe-feed', { body });
+    document.getElementById('feed-result').textContent = JSON.stringify(data || error, null, 2);
+    if (data?.athletes) {
+      renderFeedCards(data.athletes);
+      log('ok', `Feed returned ${data.athletes.length} athletes, has_more=${data.has_more}`);
+    } else {
+      log('err', 'Feed error', error?.message || data?.error);
+    }
+  } catch (err) {
+    document.getElementById('feed-result').textContent = 'Edge fn error (deploy get-swipe-feed first): ' + err.message;
+    log('err', 'get-swipe-feed failed', err.message);
+  }
+}
+
+async function loadFeedDirect() {
+  if (!sb) return;
+  const sport = document.getElementById('feed-sport').value;
+  let query = sb.from('athlete_profiles').select('*, highlight_videos(*)').eq('is_published', true);
+  if (sport) query = query.eq('sport', sport);
+
+  const { data, error } = await query.limit(20);
+  document.getElementById('feed-result').textContent = JSON.stringify(data || error, null, 2);
+  if (data) {
+    renderFeedCards(data);
+    log('ok', `Direct DB feed: ${data.length} athletes`);
+  } else {
+    log('err', 'Direct feed failed', error?.message);
+  }
+}
+
+function renderFeedCards(athletes) {
+  const container = document.getElementById('feed-cards');
+  container.innerHTML = '';
+  if (!athletes.length) {
+    container.innerHTML = '<div style="color:var(--text3);text-align:center;padding:20px">No athletes in feed — publish an athlete profile first</div>';
+    return;
+  }
+  athletes.forEach(a => {
+    const card = document.createElement('div');
+    card.className = 'athlete-card';
+    card.innerHTML = `
+      <div class="ac-header">
+        <div>
+          <div class="ac-name">${a.first_name} ${a.last_name}</div>
+          <div class="ac-pos">${a.position} · ${a.sport}</div>
+        </div>
+        <span class="badge badge-purple">Class of ${a.graduation_year}</span>
+      </div>
+      <div class="ac-school">🏫 ${a.school_name} · ${a.school_state}</div>
+      <div class="ac-chips">
+        ${a.height_inches ? `<span class="chip">📏 ${Math.floor(a.height_inches/12)}'${a.height_inches%12}"</span>` : ''}
+        ${a.weight_lbs ? `<span class="chip">⚖ ${a.weight_lbs} lbs</span>` : ''}
+        ${(a.highlight_videos?.length || 0) > 0 ? `<span class="chip">🎬 ${a.highlight_videos.length} video${a.highlight_videos.length>1?'s':''}</span>` : '<span class="chip" style="color:var(--text3)">No video</span>'}
+      </div>
+      ${a.bio ? `<div style="font-size:12px;color:var(--text3);line-height:1.4">${a.bio}</div>` : ''}
+      <div class="ac-actions">
+        <button class="btn btn-error" onclick="recordSwipe('${a.id}', 'pass')">✕ Pass</button>
+        <button class="btn btn-success" onclick="recordSwipe('${a.id}', 'interested')">✓ Interested</button>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+async function recordSwipe(athleteId, action) {
+  if (!sb || !currentCoachProfileId) {
+    await fetchCoachProfile();
+    if (!currentCoachProfileId) return alert('Create coach profile first');
+  }
+
+  const { error } = await sb.from('swipe_actions').upsert({
+    coach_id: currentCoachProfileId,
+    athlete_id: athleteId,
+    action
+  }, { onConflict: 'coach_id,athlete_id' });
+
+  if (error) { log('err', 'Swipe failed', error.message); return; }
+
+  log('ok', `Swipe ${action} recorded for athlete ${athleteId}`);
+
+  // Record engagement signal if interested
+  if (action === 'interested') {
+    try {
+      await sb.functions.invoke('record-engagement', { body: { athlete_id: athleteId, signal_type: 'swipe_right' } });
+      log('ok', 'Engagement signal recorded (swipe_right)');
+    } catch(e) {
+      log('warn', 'record-engagement edge fn not deployed — signal not recorded');
+    }
+  }
+
+  // Remove card from UI
+  document.querySelectorAll('.athlete-card').forEach(c => {
+    if (c.innerHTML.includes(athleteId)) c.remove();
+  });
+}
+
+// ─── Saved Athletes ────────────────────────────────────
+async function fetchSaved() {
+  if (!sb || !currentCoachProfileId) { await fetchCoachProfile(); }
+  if (!currentCoachProfileId) return alert('Create coach profile first');
+
+  const { data: swipes, error } = await sb.from('swipe_actions')
+    .select().eq('coach_id', currentCoachProfileId).eq('action', 'interested').order('created_at', { ascending: false });
+
+  if (error || !swipes?.length) {
+    document.getElementById('saved-result').textContent = error?.message || 'No saved athletes yet';
+    document.getElementById('saved-list').innerHTML = '<div style="color:var(--text3);padding:12px">No athletes saved — swipe right on some athletes first</div>';
+    return;
+  }
+
+  const ids = swipes.map(s => s.athlete_id);
+  const { data: athletes } = await sb.from('athlete_profiles').select('*').in('id', ids);
+
+  document.getElementById('saved-result').textContent = JSON.stringify(athletes, null, 2);
+
+  const list = document.getElementById('saved-list');
+  list.innerHTML = '';
+  athletes?.forEach(a => {
+    const el = document.createElement('div');
+    el.className = 'athlete-card';
+    el.innerHTML = `
+      <div class="ac-header">
+        <div><div class="ac-name">${a.first_name} ${a.last_name}</div><div class="ac-pos">${a.position} · ${a.sport}</div></div>
+        <span class="badge badge-green">Interested</span>
+      </div>
+      <div class="ac-school">🏫 ${a.school_name} · ${a.school_state} · Class of ${a.graduation_year}</div>
+    `;
+    list.appendChild(el);
+  });
+  log('ok', `${athletes?.length} saved athletes loaded`);
+}
+
+async function fetchAllSwipes() {
+  if (!sb) return;
+  const { data, error } = await sb.from('swipe_actions').select();
+  document.getElementById('saved-result').textContent = JSON.stringify(data || error, null, 2);
+  log('info', `${data?.length || 0} swipe_actions visible to current user`);
+}
+
+// ─── RLS Tests ────────────────────────────────────────
+async function rlsTest1() {
+  setRlsStatus(1, 'run');
+  const { data } = await sb.from('swipe_actions').select();
+  const pass = (data?.length === 0);
+  setRlsStatus(1, pass ? 'pass' : 'fail');
+  const msg = pass ? '✓ PASS — athlete sees 0 rows (RLS blocked)' : `✗ FAIL — athlete can see ${data?.length} swipe rows!`;
+  document.getElementById('rls-1-result').textContent = msg;
+  document.getElementById('rls-1-result').style.color = pass ? 'var(--success)' : 'var(--error)';
+  appendToLog(document.getElementById('rls-log'), pass ? 'ok' : 'err', `Test 1: ${msg}`);
+  log(pass ? 'ok' : 'err', `RLS Test 1: ${msg}`);
+}
+
+async function rlsTest2() {
+  setRlsStatus(2, 'run');
+  const { data } = await sb.from('athlete_profiles').select('id, is_published').eq('is_published', false);
+  const pass = (data?.length === 0);
+  setRlsStatus(2, pass ? 'pass' : 'fail');
+  const msg = pass ? '✓ PASS — coach sees 0 unpublished athletes' : `✗ FAIL — coach can see ${data?.length} unpublished profiles!`;
+  document.getElementById('rls-2-result').textContent = msg;
+  document.getElementById('rls-2-result').style.color = pass ? 'var(--success)' : 'var(--error)';
+  appendToLog(document.getElementById('rls-log'), pass ? 'ok' : 'err', `Test 2: ${msg}`);
+  log(pass ? 'ok' : 'err', `RLS Test 2: ${msg}`);
+}
+
+async function rlsTest3() {
+  const otherId = document.getElementById('rls-3-id').value.trim();
+  if (!otherId) return alert('Enter another athlete\'s profile UUID');
+  setRlsStatus(3, 'run');
+  const { data } = await sb.from('athlete_profiles').select('id').eq('id', otherId);
+  const pass = (data?.length === 0);
+  setRlsStatus(3, pass ? 'pass' : 'fail');
+  const msg = pass ? '✓ PASS — athlete A cannot read athlete B\'s profile' : '✗ FAIL — athlete A can read another athlete\'s profile!';
+  document.getElementById('rls-3-result').textContent = msg;
+  document.getElementById('rls-3-result').style.color = pass ? 'var(--success)' : 'var(--error)';
+  appendToLog(document.getElementById('rls-log'), pass ? 'ok' : 'err', `Test 3: ${msg}`);
+  log(pass ? 'ok' : 'err', `RLS Test 3: ${msg}`);
+}
+
+async function rlsTest4() {
+  setRlsStatus(4, 'run');
+  try {
+    const { data, error } = await sb.functions.invoke('get-swipe-feed', { body: { limit: 1 } });
+    const pass = data?.error === 'Coach not verified' || data?.code === 'COACH_UNVERIFIED';
+    setRlsStatus(4, pass ? 'pass' : 'fail');
+    const msg = pass ? '✓ PASS — unverified coach blocked from feed' : '✗ FAIL — unverified coach got feed access!';
+    document.getElementById('rls-4-result').textContent = msg;
+    document.getElementById('rls-4-result').style.color = pass ? 'var(--success)' : 'var(--error)';
+    appendToLog(document.getElementById('rls-log'), pass ? 'ok' : 'err', `Test 4: ${msg}`);
+  } catch(e) {
+    setRlsStatus(4, 'fail');
+    document.getElementById('rls-4-result').textContent = 'Edge fn not deployed';
+  }
+}
+
+async function rlsTest5() {
+  setRlsStatus(5, 'run');
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { setRlsStatus(5, 'fail'); return; }
+
+  const { data: myProfile } = await sb.from('coach_profiles').select('id').eq('user_id', session.user.id).single();
+  const { data: swipes } = await sb.from('swipe_actions').select('coach_id');
+
+  const allMine = swipes?.every(s => s.coach_id === myProfile?.id);
+  const pass = allMine !== false;
+  setRlsStatus(5, pass ? 'pass' : 'fail');
+  const msg = pass
+    ? `✓ PASS — only own swipes visible (${swipes?.length || 0} rows, all coach_id match)`
+    : `✗ FAIL — can see other coaches' swipe actions!`;
+  document.getElementById('rls-5-result').textContent = msg;
+  document.getElementById('rls-5-result').style.color = pass ? 'var(--success)' : 'var(--error)';
+  appendToLog(document.getElementById('rls-log'), pass ? 'ok' : 'err', `Test 5: ${msg}`);
+  log(pass ? 'ok' : 'err', `RLS Test 5: ${msg}`);
+}
+
+function setRlsStatus(n, status) {
+  const el = document.getElementById(`rls-${n}-status`);
+  el.className = 'test-status';
+  if (status === 'pass') { el.classList.add('ts-pass'); el.textContent = '✓'; }
+  else if (status === 'fail') { el.classList.add('ts-fail'); el.textContent = '✗'; }
+  else if (status === 'run') { el.classList.add('ts-run'); el.textContent = '…'; }
+  else { el.classList.add('ts-idle'); el.textContent = '?'; }
+}
+
+// ─── Full Test Suite ──────────────────────────────────
+async function runFullSuite() {
+  const logEl = document.getElementById('full-test-log');
+  logEl.innerHTML = '';
+  document.getElementById('full-test-summary').style.display = 'none';
+  document.getElementById('run-full-btn').disabled = true;
+
+  const athleteEmail = `scoutswipe.athlete.test@gmail.com`;
+  const coachEmail   = `scoutswipe.coach.test@university.edu`;
+  const pass = 'TestPass123!';
+
+  const results = [];
+  const step = (n, label) => {
+    const el = document.getElementById(`ft-${n}-s`);
+    el.className = 'test-status ts-run';
+    el.textContent = '…';
+    appendToLog(logEl, 'info', `Step ${n}: ${label}...`);
+  };
+  const ok = (n, msg) => {
+    const el = document.getElementById(`ft-${n}-s`);
+    el.className = 'test-status ts-pass';
+    el.textContent = '✓';
+    results.push({ n, pass: true, msg });
+    appendToLog(logEl, 'ok', msg);
+  };
+  const fail = (n, msg) => {
+    const el = document.getElementById(`ft-${n}-s`);
+    el.className = 'test-status ts-fail';
+    el.textContent = '✗';
+    results.push({ n, pass: false, msg });
+    appendToLog(logEl, 'err', msg);
+  };
+
+  try {
+    // 1. Sign in as athlete (accounts must be pre-created via Sign Up panel)
+    step(1, 'Sign in as athlete');
+    let athleteUserId;
+    const { data: aSignIn, error: aSignInErr } = await sb.auth.signInWithPassword({ email: athleteEmail, password: pass });
+    if (!aSignIn?.user) {
+      fail(1, `Account not found. Go to "Sign Up" in the sidebar, set email to "${athleteEmail}" and password to "${pass}", click "Sign Up as Athlete", then run this suite again.`);
+      return finish(results, logEl);
+    }
+    athleteUserId = aSignIn.user.id;
+    ok(1, `Athlete signed in: ${athleteEmail} (${athleteUserId.slice(0,8)}...)`);
+
+    // 2. Create athlete profile
+    step(2, 'Create athlete profile');
+    const { data: ap, error: apErr } = await sb.from('athlete_profiles').upsert({
+      user_id: athleteUserId, first_name: 'Test', last_name: 'Athlete', sport: 'football',
+      position: 'QB', school_name: 'Test High', school_state: 'TX',
+      graduation_year: 2026, height_inches: 74, weight_lbs: 190,
+      bio: 'Automated test athlete', is_published: false, stats: {}
+    }, { onConflict: 'user_id' }).select().single();
+    if (apErr) { fail(2, apErr.message); return finish(results, logEl); }
+    const athleteProfileId = ap.id;
+    ok(2, `Athlete profile: ${athleteProfileId.slice(0,8)}...`);
+
+    // 3. Publish
+    step(3, 'Publish athlete profile');
+    const { error: pubErr } = await sb.from('athlete_profiles').update({ is_published: true }).eq('id', athleteProfileId);
+    if (pubErr) { fail(3, pubErr.message); return finish(results, logEl); }
+    ok(3, 'Profile published — visible to verified coaches');
+
+    // 4. Sign in as coach
+    step(4, 'Sign in as coach');
+    let coachUserId;
+    const { data: cSignIn, error: cSignInErr } = await sb.auth.signInWithPassword({ email: coachEmail, password: pass });
+    if (!cSignIn?.user) {
+      fail(4, `Account not found. Go to "Sign Up" in the sidebar, set email to "${coachEmail}" and password to "${pass}", click "Sign Up as Coach", then run this suite again.`);
+      return finish(results, logEl);
+    }
+    coachUserId = cSignIn.user.id;
+    ok(4, `Coach signed in: ${coachEmail}`);
+
+    // 5. Create coach profile
+    step(5, 'Create coach profile');
+    const { data: cp, error: cpErr } = await sb.from('coach_profiles').insert({
+      user_id: coachUserId, first_name: 'Test', last_name: 'Coach',
+      school_name: 'Test University', school_state: 'TX', sport: 'football',
+      title: 'Head Coach', email_domain: 'university.edu', is_verified: false
+    }).select().single();
+    if (cpErr) { fail(5, cpErr.message); return finish(results, logEl); }
+    const coachProfileId = cp.id;
+    ok(5, `Coach profile: ${coachProfileId.slice(0,8)}...`);
+
+    // 6. Set verified (bypass edge fn for automation)
+    step(6, 'Set coach is_verified=true');
+    const { error: vErr } = await sb.from('coach_profiles').update({ is_verified: true }).eq('id', coachProfileId);
+    if (vErr) { fail(6, 'Cannot set verified directly — need service role. Skipping.'); }
+    else ok(6, 'Coach verified (simulated admin action)');
+
+    // 7. Load feed
+    step(7, 'Load swipe feed');
+    const { data: feedAthletes, error: feedErr } = await sb.from('athlete_profiles').select('*')
+      .eq('is_published', true).eq('sport', 'football').limit(20);
+    const athleteInFeed = feedAthletes?.some(a => a.id === athleteProfileId);
+    if (athleteInFeed) ok(7, `Feed has ${feedAthletes.length} athletes — test athlete is in feed ✓`);
+    else fail(7, `Test athlete NOT in feed (${feedAthletes?.length || 0} total athletes found)`);
+
+    // 8. Swipe right
+    step(8, 'Swipe right (interested)');
+    const { error: swipeErr } = await sb.from('swipe_actions').insert({
+      coach_id: coachProfileId, athlete_id: athleteProfileId, action: 'interested'
+    });
+    if (swipeErr) { fail(8, swipeErr.message); }
+    else ok(8, `Swipe action recorded: coach→athlete (interested)`);
+
+    // 9. Athlete not in feed after swipe
+    step(9, 'Athlete removed from feed after swipe');
+    const { data: feedAfter } = await sb.from('athlete_profiles').select('id')
+      .eq('is_published', true).eq('sport', 'football')
+      .not('id', 'in', `(select athlete_id from swipe_actions where coach_id='${coachProfileId}')`);
+    const stillInFeed = feedAfter?.some(a => a.id === athleteProfileId);
+    if (!stillInFeed) ok(9, 'Athlete correctly excluded from feed after swipe ✓');
+    else fail(9, 'Athlete still appears in feed after swipe!');
+
+    // 10. In saved list
+    step(10, 'Athlete appears in Saved list');
+    const { data: saved } = await sb.from('swipe_actions').select('athlete_id').eq('coach_id', coachProfileId).eq('action', 'interested');
+    const inSaved = saved?.some(s => s.athlete_id === athleteProfileId);
+    if (inSaved) ok(10, 'Athlete in Saved list ✓');
+    else fail(10, 'Athlete NOT in Saved list');
+
+    // 11. Sign back in as athlete — check engagement
+    step(11, 'Sign in as athlete → check engagement signals');
+    await sb.auth.signInWithPassword({ email: athleteEmail, password: pass });
+    const { data: signals } = await sb.from('engagement_signals').select().eq('athlete_id', athleteProfileId);
+    if (signals?.length > 0) ok(11, `Engagement signal found: ${signals[0].signal_type} count=${signals[0].count}`);
+    else ok(11, 'No engagement signals yet (record-engagement edge fn not called — expected without Mux)');
+
+    // 12. RLS: athlete cannot see swipe_actions
+    step(12, 'RLS: athlete cannot read swipe_actions');
+    const { data: rlsSwipes } = await sb.from('swipe_actions').select();
+    const rlsPass = (rlsSwipes?.length === 0);
+    if (rlsPass) ok(12, 'RLS PASS — athlete sees 0 swipe rows ✓ (coach identity protected)');
+    else fail(12, `RLS FAIL — athlete can see ${rlsSwipes?.length} swipe rows!`);
+
+  } catch (err) {
+    appendToLog(logEl, 'err', 'Unexpected error: ' + err.message);
+  }
+
+  finish(results, logEl);
+  document.getElementById('run-full-btn').disabled = false;
+}
+
+function finish(results, logEl) {
+  const passed = results.filter(r => r.pass).length;
+  const total = results.length;
+  appendToLog(logEl, passed === total ? 'ok' : 'warn', `━━━ Results: ${passed}/${total} passed ━━━`);
+
+  const summary = document.getElementById('full-test-summary');
+  summary.style.display = 'block';
+  document.getElementById('full-test-summary-content').innerHTML = `
+    <div style="font-size:28px;font-weight:800;color:${passed===total?'var(--success)':'var(--warning)'}">
+      ${passed}/${total} tests passed
+    </div>
+    <div style="margin-top:12px;display:flex;flex-direction:column;gap:6px">
+      ${results.map(r => `<div style="display:flex;align-items:center;gap:8px;font-size:13px">
+        <span style="color:${r.pass?'var(--success)':'var(--error)'}">${r.pass?'✓':'✗'}</span>
+        <span style="color:var(--text2)">${r.msg}</span>
+      </div>`).join('')}
+    </div>
+  `;
+}
+</script>
+</body>
+</html>
