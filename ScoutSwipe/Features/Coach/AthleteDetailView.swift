@@ -9,6 +9,9 @@ struct AthleteDetailView: View {
 
     @State private var showVideoPlayer = false
     @State private var selectedVideo: HighlightVideo?
+    @State private var showReportSheet = false
+    @State private var reportReason = ""
+    @State private var reportSubmitted = false
 
     private var videos: [HighlightVideo] {
         (athlete.highlightVideos ?? []).sorted { $0.sortOrder < $1.sortOrder }
@@ -18,8 +21,16 @@ struct AthleteDetailView: View {
         VStack(spacing: 0) {
             ParadoxNavigationBar(
                 title: athlete.fullName,
-                trailing: {
+                leading: {
                     Button("Done") { dismiss() }.buttonStyle(.paradoxLink)
+                },
+                trailing: {
+                    Button {
+                        showReportSheet = true
+                    } label: {
+                        Image(systemName: "flag")
+                            .foregroundStyle(theme.color.text.tertiary)
+                    }
                 }
             )
 
@@ -43,6 +54,11 @@ struct AthleteDetailView: View {
                         bioSection(bio: bio)
                     }
 
+                    // Contact / social links
+                    if let contact = athlete.contactInfo, !contact.isEmpty {
+                        contactSection(contact: contact)
+                    }
+
                     Spacer().frame(height: theme.spacing.xxxl)
                 }
             }
@@ -50,6 +66,11 @@ struct AthleteDetailView: View {
         .background(theme.color.background.primary.ignoresSafeArea())
         .fullScreenCover(item: $selectedVideo) { video in
             FullScreenVideoPlayerView(video: video)
+        }
+        .sheet(isPresented: $showReportSheet) {
+            ReportView(athleteName: athlete.fullName, athleteId: athlete.id) {
+                showReportSheet = false
+            }
         }
     }
 
@@ -133,7 +154,7 @@ struct AthleteDetailView: View {
             // Details
             ParadoxCard {
                 VStack(spacing: theme.spacing.md) {
-                    detailRow(icon: "building.columns", label: "School", value: "\(athlete.schoolName), \(athlete.schoolState)")
+                    detailRow(icon: "building.columns", label: "School", value: "\(athlete.schoolName), \(athlete.schoolCity), \(athlete.schoolState)")
                     Divider()
                     detailRow(icon: "sportscourt", label: "Sport", value: athlete.sport.capitalized)
                     if let h = athlete.heightDisplay, let w = athlete.weightDisplay {
@@ -173,14 +194,22 @@ struct AthleteDetailView: View {
                 .foregroundStyle(theme.color.text.primary)
                 .padding(.horizontal, theme.spacing.xl)
 
+            var orderedStats = PositionStats.fields(for: athlete.position)
+                .compactMap { field -> (String, AnyCodable)? in
+                    guard let v = athlete.stats[field.key] else { return nil }
+                    return (field.label, v)
+                }
+            if let gpa = athlete.stats["gpa"] {
+                orderedStats.insert(("GPA", gpa), at: 0)
+            }
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: theme.spacing.md) {
-                ForEach(Array(athlete.stats), id: \.key) { key, value in
+                ForEach(orderedStats, id: \.0) { label, value in
                     ParadoxCard {
                         VStack(spacing: theme.spacing.xs) {
                             Text(value.displayString)
                                 .paradoxText(theme.typography.titleSmall)
                                 .foregroundStyle(theme.color.accent.primary)
-                            Text(key)
+                            Text(label)
                                 .paradoxText(theme.typography.caption)
                                 .foregroundStyle(theme.color.text.secondary)
                         }
@@ -204,5 +233,52 @@ struct AthleteDetailView: View {
                 .foregroundStyle(theme.color.text.secondary)
         }
         .padding(.horizontal, theme.spacing.xl)
+    }
+
+    private func contactSection(contact: [String: String]) -> some View {
+        let links: [(icon: String, label: String, key: String, prefix: String)] = [
+            ("play.rectangle.fill", "Hudl", "hudl", ""),
+            ("camera.fill", "Instagram", "instagram", "instagram.com/"),
+            ("bird", "Twitter / X", "twitter", "x.com/"),
+            ("music.note", "TikTok", "tiktok", "tiktok.com/@"),
+        ]
+        return VStack(alignment: .leading, spacing: theme.spacing.md) {
+            Text("Links")
+                .paradoxText(theme.typography.headline)
+                .foregroundStyle(theme.color.text.primary)
+                .padding(.horizontal, theme.spacing.xl)
+
+            ParadoxCard {
+                VStack(spacing: theme.spacing.md) {
+                    ForEach(links, id: \.key) { item in
+                        if let value = contact[item.key], !value.isEmpty {
+                            let urlString = item.key == "hudl" ? value : "https://\(item.prefix)\(value)"
+                            if let url = URL(string: urlString) {
+                                Link(destination: url) {
+                                    HStack(spacing: theme.spacing.md) {
+                                        Image(systemName: item.icon)
+                                            .foregroundStyle(theme.color.accent.primary)
+                                            .frame(width: 20)
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(item.label)
+                                                .paradoxText(theme.typography.caption)
+                                                .foregroundStyle(theme.color.text.tertiary)
+                                            Text(item.key == "hudl" ? "View Hudl Profile" : "@\(value)")
+                                                .paradoxText(theme.typography.body)
+                                                .foregroundStyle(theme.color.text.primary)
+                                        }
+                                        Spacer()
+                                        Image(systemName: "arrow.up.right")
+                                            .foregroundStyle(theme.color.text.tertiary)
+                                            .font(.caption)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, theme.spacing.xl)
+        }
     }
 }

@@ -40,23 +40,38 @@ final class AthleteService {
         sport: String,
         position: String,
         schoolName: String,
+        schoolCity: String,
         schoolState: String,
-        graduationYear: Int
+        graduationYear: Int,
+        stats: [String: AnyCodable] = [:]
     ) async throws {
         isLoading = true
         defer { isLoading = false }
 
-        let body: [String: AnyJSON] = [
+        var statsJSON: [String: AnyJSON] = [:]
+        for (key, val) in stats {
+            switch val.value {
+            case let d as Double: statsJSON[key] = .number(d)
+            case let i as Int:    statsJSON[key] = .number(Double(i))
+            default: break
+            }
+        }
+
+        var body: [String: AnyJSON] = [
             "user_id":         .string(userId.uuidString),
             "first_name":      .string(firstName),
             "last_name":       .string(lastName),
             "sport":           .string(sport),
             "position":        .string(position),
             "school_name":     .string(schoolName),
+            "school_city":     .string(schoolCity),
             "school_state":    .string(schoolState),
             "graduation_year": .number(Double(graduationYear)),
             "is_published":    .bool(false),
         ]
+        if !statsJSON.isEmpty {
+            body["stats"] = .object(statsJSON)
+        }
 
         let created: AthleteProfile = try await supabase
             .from("athlete_profiles")
@@ -110,6 +125,29 @@ final class AthleteService {
         try await updateProfile(["bio": .string(bio)])
     }
 
+    // MARK: - Update Contact Info (social links)
+
+    func updateContactInfo(_ contactInfo: [String: String]) async throws {
+        var jsonObject: [String: AnyJSON] = [:]
+        for (key, value) in contactInfo {
+            jsonObject[key] = .string(value)
+        }
+        try await updateProfile(["contact_info": .object(jsonObject)])
+    }
+
+    // MARK: - Upload Profile Image
+
+    func uploadProfileImage(userId: UUID, imageData: Data) async throws {
+        let path = "\(userId.uuidString).jpg"
+        _ = try await supabase.storage
+            .from("avatars")
+            .upload(path, data: imageData, options: .init(contentType: "image/jpeg", upsert: true))
+        let publicURL = try supabase.storage
+            .from("avatars")
+            .getPublicURL(path: path)
+        try await updateProfileImageURL(publicURL.absoluteString)
+    }
+
     // MARK: - Update Profile Image URL
 
     func updateProfileImageURL(_ url: String) async throws {
@@ -138,6 +176,20 @@ final class AthleteService {
         }
 
         // Refresh local profile
+        if let userId = profile?.userId {
+            try await fetchProfile(userId: userId)
+        }
+    }
+
+    // MARK: - Delete Video
+
+    func deleteVideo(videoId: UUID) async throws {
+        try await supabase
+            .from("highlight_videos")
+            .delete()
+            .eq("id", value: videoId.uuidString)
+            .execute()
+
         if let userId = profile?.userId {
             try await fetchProfile(userId: userId)
         }

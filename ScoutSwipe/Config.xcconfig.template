@@ -1,0 +1,10 @@
+// ScoutSwipe Configuration Template
+// Copy this file and rename it to Config.xcconfig
+// Fill in the real values (get them from Zachary)
+// NEVER commit Config.xcconfig to git
+
+SUPABASE_URL = your-supabase-url-here
+SUPABASE_ANON_KEY = your-supabase-anon-key-here
+MUX_ENV = production
+ONESIGNAL_APP_ID = your-onesignal-app-id-here
+REVENUECAT_API_KEY = your-revenuecat-api-key-here

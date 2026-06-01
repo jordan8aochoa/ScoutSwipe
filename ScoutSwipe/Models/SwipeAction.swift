@@ -11,6 +11,8 @@ struct SwipeAction: Codable, Identifiable, Sendable {
     let athleteId: UUID
     let action: SwipeDirection
     let createdAt: Date
+    var notes: String?
+    var isPriority: Bool
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -18,6 +20,8 @@ struct SwipeAction: Codable, Identifiable, Sendable {
         case athleteId = "athlete_id"
         case action
         case createdAt = "created_at"
+        case notes
+        case isPriority = "is_priority"
     }
 }
 

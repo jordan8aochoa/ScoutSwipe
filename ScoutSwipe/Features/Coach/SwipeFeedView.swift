@@ -8,6 +8,9 @@ struct SwipeFeedView: View {
     @State private var fullScreenVideo: HighlightVideo?
     @State private var cardOffsets: [UUID: CGSize] = [:]
     @State private var cardRotations: [UUID: Double] = [:]
+    @State private var saveOnboardingAthlete: AthleteProfile?
+    @State private var showProfileSetup = false
+    @AppStorage("hasSeenSaveOnboarding") private var hasSeenSaveOnboarding = false
 
     private let feedService = SwipeFeedService.shared
     private let scoutService = ScoutService.shared
@@ -28,6 +31,10 @@ struct SwipeFeedView: View {
                     .controlSize(.small)
                 }
             )
+
+            if feedService.filters.isActive {
+                activeFilterBar
+            }
 
             if feedService.isLoading {
                 loadingState
@@ -58,9 +65,15 @@ struct SwipeFeedView: View {
                             .zIndex(isTop ? 10 : Double(3 - index))
                     }
 
-                    // Pass / Interested buttons pinned over the card
-                    actionButtons
-                        .padding(.bottom, theme.spacing.xxxl)
+                    // Undo + action buttons
+                    VStack(spacing: theme.spacing.md) {
+                        if feedService.lastPassed != nil {
+                            undoButton
+                        }
+                        actionButtons
+                    }
+                    .padding(.bottom, theme.spacing.xxxl)
+                    .animation(.spring(response: 0.35, dampingFraction: 0.8), value: feedService.lastPassed?.id)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .ignoresSafeArea(edges: .bottom)
@@ -75,13 +88,34 @@ struct SwipeFeedView: View {
         .fullScreenCover(item: $fullScreenVideo) { video in
             FullScreenVideoPlayerView(video: video)
         }
+        .sheet(item: $saveOnboardingAthlete) { athlete in
+            SaveOnboardingSheet(
+                athlete: athlete,
+                onViewSaved: {
+                    NotificationCenter.default.post(name: .navigateToSaved, object: nil)
+                },
+                onKeepSwiping: {}
+            )
+            .presentationDetents([.medium])
+        }
         .onReceive(NotificationCenter.default.publisher(for: .showFullVideo)) { note in
             fullScreenVideo = note.object as? HighlightVideo
+        }
+        .fullScreenCover(isPresented: $showProfileSetup) {
+            ScoutProfileSetupView(onComplete: {
+                showProfileSetup = false
+                Task { await feedService.loadFeed(reset: true) }
+            })
+            .environment(AppState.shared)
         }
         .task {
             if let userId = authService.currentUser?.id {
                 if scoutService.profile == nil {
                     try? await scoutService.fetchProfile(userId: userId)
+                }
+                if scoutService.profile == nil {
+                    showProfileSetup = true
+                    return
                 }
                 await feedService.loadFeed(reset: true)
             }
@@ -89,6 +123,48 @@ struct SwipeFeedView: View {
     }
 
     // MARK: - Sub Views
+
+    private var activeFilterBar: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: theme.spacing.sm) {
+                ForEach(feedService.filters.activeChips, id: \.label) { chip in
+                    Button {
+                        chip.remove(&feedService.filters)
+                        Task { await feedService.loadFeed(reset: true) }
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text(chip.label)
+                                .paradoxText(theme.typography.label)
+                                .foregroundStyle(theme.color.text.inverse)
+                            Image(systemName: "xmark")
+                                .font(.system(size: 10, weight: .bold))
+                                .foregroundStyle(theme.color.text.inverse.opacity(0.8))
+                        }
+                        .padding(.horizontal, theme.spacing.md)
+                        .padding(.vertical, theme.spacing.xs)
+                        .background(Capsule().fill(theme.color.accent.primary))
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                Button {
+                    feedService.filters = FeedFilters()
+                    Task { await feedService.loadFeed(reset: true) }
+                } label: {
+                    Text("Clear All")
+                        .paradoxText(theme.typography.label)
+                        .foregroundStyle(theme.color.accent.primary)
+                        .padding(.horizontal, theme.spacing.md)
+                        .padding(.vertical, theme.spacing.xs)
+                        .background(Capsule().strokeBorder(theme.color.accent.primary, lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.horizontal, theme.spacing.xl)
+            .padding(.vertical, theme.spacing.sm)
+        }
+        .background(theme.color.surface.secondary)
+    }
 
     private var loadingState: some View {
         VStack {
@@ -120,6 +196,30 @@ struct SwipeFeedView: View {
                 .buttonStyle(.paradoxSecondary)
             Spacer()
         }
+    }
+
+    private var undoButton: some View {
+        Button {
+            guard let coachId = scoutProfile?.id else { return }
+            Task { await feedService.undoLastPass(coachId: coachId) }
+        } label: {
+            HStack(spacing: theme.spacing.xs) {
+                Image(systemName: "arrow.uturn.backward")
+                    .font(.system(size: 13, weight: .semibold))
+                Text("Undo Pass")
+                    .font(.system(size: 13, weight: .semibold))
+            }
+            .foregroundStyle(theme.color.text.secondary)
+            .padding(.horizontal, theme.spacing.lg)
+            .padding(.vertical, theme.spacing.sm)
+            .background(
+                Capsule()
+                    .fill(theme.color.surface.raised)
+                    .paradoxShadow(theme.elevation.level1)
+            )
+        }
+        .buttonStyle(.plain)
+        .transition(.scale.combined(with: .opacity))
     }
 
     private var actionButtons: some View {
@@ -157,6 +257,10 @@ struct SwipeFeedView: View {
         cardRotations.removeValue(forKey: athlete.id)
         Task {
             await feedService.recordSwipe(coachId: coachId, athlete: athlete, direction: direction)
+        }
+        if direction == .interested && !hasSeenSaveOnboarding {
+            hasSeenSaveOnboarding = true
+            saveOnboardingAthlete = athlete
         }
     }
 

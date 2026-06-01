@@ -112,7 +112,18 @@ struct SwipeCardView: View {
                         .foregroundStyle(.white.opacity(0.85))
                 }
                 Spacer()
-                ParadoxBadge("'\(String(athlete.graduationYear).suffix(2))", variant: .accent)
+                VStack(alignment: .trailing, spacing: 4) {
+                    if let badge = athlete.badge {
+                        Text(badge.name)
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(badgeColor(badge).opacity(0.9))
+                            .clipShape(Capsule())
+                    }
+                    ParadoxBadge("'\(String(athlete.graduationYear).suffix(2))", variant: .accent)
+                }
             }
             .padding(.horizontal, theme.spacing.lg)
             .padding(.bottom, theme.spacing.lg)
@@ -129,7 +140,7 @@ struct SwipeCardView: View {
                 Image(systemName: "building.columns")
                     .font(.subheadline)
                     .foregroundStyle(theme.color.text.tertiary)
-                Text("\(athlete.schoolName) · \(athlete.schoolState)")
+                Text("\(athlete.schoolName) · \(athlete.schoolCity), \(athlete.schoolState)")
                     .paradoxText(theme.typography.body)
                     .foregroundStyle(theme.color.text.secondary)
             }
@@ -146,12 +157,22 @@ struct SwipeCardView: View {
                 }
             }
 
-            // Stat chips
-            if !athlete.stats.isEmpty {
+            // Stat chips — show friendly labels in position order
+            let orderedStats = PositionStats.fields(for: athlete.position)
+                .compactMap { field -> (String, AnyCodable)? in
+                    guard let v = athlete.stats[field.key] else { return nil }
+                    return (field.label, v)
+                }
+                .prefix(6)
+            let hasGPA = athlete.stats["gpa"] != nil
+            if !orderedStats.isEmpty || hasGPA {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: theme.spacing.sm) {
-                        ForEach(Array(athlete.stats.prefix(6)), id: \.key) { key, value in
-                            SportsBadgeView(icon: nil, label: "\(key): \(value.displayString)")
+                        if let gpa = athlete.stats["gpa"] {
+                            SportsBadgeView(icon: nil, label: "GPA: \(gpa.displayString)")
+                        }
+                        ForEach(Array(orderedStats), id: \.0) { label, value in
+                            SportsBadgeView(icon: nil, label: "\(label): \(value.displayString)")
                         }
                     }
                 }
@@ -183,6 +204,16 @@ struct SwipeCardView: View {
 
             // Bottom padding so content clears action buttons
             Spacer(minLength: 100)
+        }
+    }
+
+    private func badgeColor(_ badge: AthleteBadge) -> Color {
+        switch badge.level {
+        case 1: return Color(red: 0.6,  green: 0.4,  blue: 0.2)  // bronze
+        case 2: return Color(red: 0.5,  green: 0.55, blue: 0.6)  // silver
+        case 3: return Color(red: 0.75, green: 0.6,  blue: 0.1)  // gold
+        case 4: return Color(red: 0.55, green: 0.1,  blue: 0.7)  // purple
+        default: return Color(red: 0.85, green: 0.15, blue: 0.15) // red
         }
     }
 
@@ -280,4 +311,5 @@ struct SwipeCardView: View {
 
 extension Notification.Name {
     static let showFullVideo = Notification.Name("showFullVideo")
+    static let navigateToSaved = Notification.Name("navigateToSaved")
 }

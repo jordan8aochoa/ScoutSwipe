@@ -2,7 +2,7 @@
 // Returns paginated, unseen athlete cards for a scout.
 //
 // POST /functions/v1/get-swipe-feed
-// Body: { sport?, positions?, grad_years?, state?, cursor?, limit? }
+// Body: { sport?, positions?, grad_years?, state?, min_gpa?, cursor?, limit? }
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -16,6 +16,7 @@ interface FeedRequest {
   positions?: string[];
   grad_years?: number[];
   state?: string;
+  min_gpa?: number;
   cursor?: number;
   limit?: number;
 }
@@ -85,6 +86,8 @@ Deno.serve(async (req) => {
         profile_image_url,
         bio,
         contact_info,
+        is_priority,
+        save_count,
         created_at,
         highlight_videos (
           id,
@@ -97,7 +100,14 @@ Deno.serve(async (req) => {
         )
       `)
       .eq("is_published", true)
-      .not("id", "in", `(SELECT athlete_id FROM swipe_actions WHERE coach_id = '${scoutProfile.id}')`);
+      .not("id", "in", `(
+        SELECT athlete_id FROM swipe_actions
+        WHERE coach_id = '${scoutProfile.id}'
+        AND (
+          action = 'interested'
+          OR (action = 'pass' AND created_at > now() - interval '14 days')
+        )
+      )`);
 
     // Apply sport filter — default to scout's sport
     const sport = body.sport ?? scoutProfile.sport;
@@ -112,8 +122,12 @@ Deno.serve(async (req) => {
     if (body.state) {
       query = query.eq("school_state", body.state);
     }
+    if (body.min_gpa != null) {
+      query = query.gte("stats->>gpa", body.min_gpa);
+    }
 
     query = query
+      .order("is_priority", { ascending: false })  // priority athletes first
       .order("created_at", { ascending: false })
       .range(offset, offset + limit - 1);
 
@@ -127,11 +141,11 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Sort: athletes with videos first
+    // Sort: priority first, then has video, then DB order
     const sorted = (athletes ?? []).sort((a: any, b: any) => {
-      const aHasVideo = (a.highlight_videos?.length ?? 0) > 0 ? 1 : 0;
-      const bHasVideo = (b.highlight_videos?.length ?? 0) > 0 ? 1 : 0;
-      return bHasVideo - aHasVideo;
+      const aScore = (a.is_priority ? 2 : 0) + ((a.highlight_videos?.length ?? 0) > 0 ? 1 : 0);
+      const bScore = (b.is_priority ? 2 : 0) + ((b.highlight_videos?.length ?? 0) > 0 ? 1 : 0);
+      return bScore - aScore;
     });
 
     return new Response(

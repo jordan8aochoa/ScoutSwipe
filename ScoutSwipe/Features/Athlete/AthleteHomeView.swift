@@ -7,6 +7,7 @@ struct AthleteHomeView: View {
 
     @State private var showVideoUpload = false
     @State private var showProfileSetup = false
+    @State private var showPriorityUpsell = false
     @State private var isPublishing = false
     @State private var isReordering = false
 
@@ -38,6 +39,20 @@ struct AthleteHomeView: View {
             } else if let p = profile {
                 ScrollView {
                     VStack(spacing: theme.spacing.xl) {
+                        // Profile photo
+                        if let userId = authService.currentUser?.id {
+                            HStack {
+                                Spacer()
+                                VStack(spacing: theme.spacing.xs) {
+                                    ProfilePhotoPicker(userId: userId, currentURL: p.profileImageURL)
+                                    Text("Profile Photo")
+                                        .paradoxText(theme.typography.caption)
+                                        .foregroundStyle(theme.color.text.tertiary)
+                                }
+                                Spacer()
+                            }
+                        }
+
                         // Card preview (how coaches see you)
                         SwipeCardView(athlete: p, isPreview: true)
                             .padding(.horizontal, theme.spacing.lg)
@@ -55,8 +70,6 @@ struct AthleteHomeView: View {
                     }
                     .padding(.bottom, 100) // tab bar clearance
                 }
-            } else if !(appState.athleteHasSubscription) {
-                SubscriptionPaywallView()
             } else {
                 emptyState
             }
@@ -64,14 +77,23 @@ struct AthleteHomeView: View {
         .background(theme.color.background.primary.ignoresSafeArea())
         .sheet(isPresented: $showVideoUpload) {
             if let id = profile?.id {
+                let isFirstVideo = videos.isEmpty
                 VideoUploadView(
                     athleteId: id,
                     sortOrder: (videos.count + 1),
                     onComplete: { _ in
-                        Task { try? await athleteService.fetchProfile(userId: authService.currentUser!.id) }
+                        Task {
+                            try? await athleteService.fetchProfile(userId: authService.currentUser!.id)
+                            if isFirstVideo, let p = athleteService.profile, !p.isPriority {
+                                showPriorityUpsell = true
+                            }
+                        }
                     }
                 )
             }
+        }
+        .sheet(isPresented: $showPriorityUpsell) {
+            PriorityUpgradeView()
         }
         .sheet(isPresented: $showProfileSetup) {
             ProfileSetupView()
@@ -216,7 +238,7 @@ struct AthleteHomeView: View {
                     .foregroundStyle(theme.color.text.primary)
                 Text(canPublish
                     ? "Publish your profile so scouts can find you in the swipe feed."
-                    : "Add a highlight video and complete your bio to unlock publishing."
+                    : "A highlight video is required to be discovered by scouts."
                 )
                 .paradoxText(theme.typography.bodySmall)
                 .foregroundStyle(theme.color.text.secondary)
@@ -237,6 +259,11 @@ struct AthleteHomeView: View {
 
     private func togglePublish() {
         guard let p = profile else { return }
+        // Prevent publishing without a highlight video
+        if !p.isPublished && (p.highlightVideos?.isEmpty != false) {
+            // Can't publish without video — the UI already shows the CTA, nothing to do
+            return
+        }
         isPublishing = true
         Task {
             defer { isPublishing = false }
@@ -259,6 +286,7 @@ struct VideoRowView: View {
     let video: HighlightVideo
 
     @State private var showPreviewPicker = false
+    @State private var showDeleteConfirm = false
     @State private var previewStart: Double
 
     private let athleteService = AthleteService.shared
@@ -302,6 +330,12 @@ struct VideoRowView: View {
                         Image(systemName: "scissors")
                             .foregroundStyle(theme.color.accent.primary)
                     }
+                    Button {
+                        showDeleteConfirm = true
+                    } label: {
+                        Image(systemName: "trash")
+                            .foregroundStyle(theme.color.status.error)
+                    }
                 }
 
                 // Preview start picker (expandable)
@@ -336,5 +370,13 @@ struct VideoRowView: View {
             }
         }
         .paradoxCardPadding(.compact)
+        .confirmationDialog("Delete this video?", isPresented: $showDeleteConfirm, titleVisibility: .visible) {
+            Button("Delete", role: .destructive) {
+                Task { try? await athleteService.deleteVideo(videoId: video.id) }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This cannot be undone. To replace it, delete and upload a new video.")
+        }
     }
 }

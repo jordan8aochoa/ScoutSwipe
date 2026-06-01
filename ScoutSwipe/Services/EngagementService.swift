@@ -9,6 +9,7 @@ final class EngagementService {
     var weeklyData: [WeeklyEngagement] = []
     var totalProfileViews: Int = 0
     var totalSwipeRights: Int = 0
+    var notifications: [AthleteNotification] = []
     var isLoading = false
 
     private let supabase = SupabaseService.shared.client
@@ -36,6 +37,27 @@ final class EngagementService {
         weeklyData = buildWeeklyData(from: signals)
         totalProfileViews = signals.filter { $0.signalType == .profileView }.reduce(0) { $0 + $1.count }
         totalSwipeRights  = signals.filter { $0.signalType == .swipeRight  }.reduce(0) { $0 + $1.count }
+
+        await fetchNotifications(athleteId: athleteId)
+    }
+
+    // MARK: - Fetch Interest Notifications
+
+    func fetchNotifications(athleteId: UUID) async {
+        do {
+            let results: [AthleteNotification] = try await supabase
+                .from("athlete_notifications")
+                .select()
+                .eq("athlete_id", value: athleteId.uuidString)
+                .order("created_at", ascending: false)
+                .limit(20)
+                .execute()
+                .value
+            notifications = results
+        } catch {
+            // Non-critical — don't surface to user
+            print("Notifications fetch error:", error)
+        }
     }
 
     // MARK: - Private

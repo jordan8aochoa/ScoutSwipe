@@ -12,6 +12,42 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+async function sendSaveNotification(supabase: any, athleteId: string) {
+  try {
+    const oneSignalAppId = Deno.env.get("ONESIGNAL_APP_ID");
+    const oneSignalApiKey = Deno.env.get("ONESIGNAL_REST_API_KEY");
+    if (!oneSignalAppId || !oneSignalApiKey) return;
+
+    // Look up the athlete's user_id so we can target the right device
+    const { data: athlete } = await supabase
+      .from("athlete_profiles")
+      .select("user_id")
+      .eq("id", athleteId)
+      .single();
+
+    if (!athlete?.user_id) return;
+
+    await fetch("https://api.onesignal.com/notifications", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Key ${oneSignalApiKey}`,
+      },
+      body: JSON.stringify({
+        app_id: oneSignalAppId,
+        include_aliases: { external_id: [athlete.user_id] },
+        target_channel: "push",
+        headings: { en: "New Save!" },
+        contents: { en: "A scout just saved your profile. Keep your film updated!" },
+        data: { type: "new_save", athlete_id: athleteId },
+      }),
+    });
+  } catch (err) {
+    // Never let a notification failure break the main request
+    console.error("Push notification error:", err);
+  }
+}
+
 function getMondayOfWeek(date: Date): string {
   const d = new Date(date);
   const day = d.getUTCDay();
@@ -45,20 +81,6 @@ Deno.serve(async (req) => {
     if (authError || !user) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    // Verify the caller is a verified coach
-    const { data: coachProfile } = await supabase
-      .from("coach_profiles")
-      .select("id, is_verified")
-      .eq("user_id", user.id)
-      .single();
-
-    if (!coachProfile?.is_verified) {
-      return new Response(JSON.stringify({ error: "Only verified coaches can trigger engagement signals" }), {
-        status: 403,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
@@ -101,6 +123,12 @@ Deno.serve(async (req) => {
           .from("engagement_signals")
           .insert({ athlete_id, signal_type, week_start: weekStart, count: 1 });
       }
+    }
+
+    // If swipe_right, also increment save_count and send push notification
+    if (signal_type === "swipe_right") {
+      await supabase.rpc("increment_save_count", { p_athlete_id: athlete_id });
+      await sendSaveNotification(supabase, athlete_id);
     }
 
     return new Response(

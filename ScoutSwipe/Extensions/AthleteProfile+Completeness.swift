@@ -27,5 +27,7 @@ extension AthleteProfile {
     }
 
     /// True if profile has enough content to be worth publishing.
-    var isReadyToPublish: Bool { completenessScore >= 60 }
+    var isReadyToPublish: Bool {
+        completenessScore >= 60 && (highlightVideos?.isEmpty == false)
+    }
 }

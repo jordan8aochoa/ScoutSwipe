@@ -1,4 +1,5 @@
 import SwiftUI
+import PhotosUI
 import ParadoxUI
 
 struct ProfileSetupView: View {
@@ -7,27 +8,37 @@ struct ProfileSetupView: View {
     @Environment(\.dismiss) var dismiss
 
     @State private var step = 1
-    let totalSteps = 4
+    let totalSteps = 5
 
     // Step 1: Basic Info
     @State private var firstName = ""
     @State private var lastName = ""
-    @State private var sport: Sport = .football
     @State private var position = ""
     @State private var graduationYear = Calendar.current.component(.year, from: Date()) + 1
 
     // Step 2: School + Physical
     @State private var schoolName = ""
+    @State private var schoolCity = ""
     @State private var schoolState = "TX"
     @State private var heightFeet = 5
     @State private var heightInches = 10
     @State private var weightLbs = 170
 
-    // Step 3: Stats + Bio
+    // Step 3: Position stats + bio + GPA
+    @State private var statInputs: [String: String] = [:]
+    @State private var gpa = ""
     @State private var bio = ""
 
-    // Step 4: Photo (URL from storage upload, simplified for MVP)
-    @State private var profileImageURL = ""
+    // Step 4: Social media + Hudl links
+    @State private var hudlLink = ""
+    @State private var instagram = ""
+    @State private var twitter = ""
+    @State private var tiktok = ""
+
+    // Photo picker (step 1)
+    @State private var photoPickerItem: PhotosPickerItem?
+    @State private var selectedImageData: Data?
+    @State private var isUploadingPhoto = false
 
     @State private var isLoading = false
     @State private var errorMessage: String?
@@ -61,8 +72,9 @@ struct ProfileSetupView: View {
                     switch step {
                     case 1: stepBasicInfo
                     case 2: stepSchoolAndPhysical
-                    case 3: stepBio
-                    case 4: stepReview
+                    case 3: stepStats
+                    case 4: stepSocialMedia
+                    case 5: stepReview
                     default: EmptyView()
                     }
 
@@ -95,6 +107,61 @@ struct ProfileSetupView: View {
                 .paradoxText(theme.typography.titleMedium)
                 .foregroundStyle(theme.color.text.primary)
 
+            // Profile photo
+            HStack {
+                Spacer()
+                VStack(spacing: theme.spacing.sm) {
+                    PhotosPicker(selection: $photoPickerItem, matching: .images) {
+                        ZStack(alignment: .bottomTrailing) {
+                            Group {
+                                if let data = selectedImageData, let uiImage = UIImage(data: data) {
+                                    Image(uiImage: uiImage)
+                                        .resizable()
+                                        .aspectRatio(contentMode: .fill)
+                                } else {
+                                    ZStack {
+                                        Circle().fill(theme.color.surface.secondary)
+                                        Image(systemName: "person.fill")
+                                            .font(.system(size: 40))
+                                            .foregroundStyle(theme.color.text.tertiary)
+                                    }
+                                }
+                            }
+                            .frame(width: 96, height: 96)
+                            .clipShape(Circle())
+
+                            ZStack {
+                                Circle()
+                                    .fill(theme.color.accent.primary)
+                                    .frame(width: 30, height: 30)
+                                if isUploadingPhoto {
+                                    ProgressView().scaleEffect(0.55).tint(.white)
+                                } else {
+                                    Image(systemName: "camera.fill")
+                                        .font(.system(size: 13))
+                                        .foregroundStyle(.white)
+                                }
+                            }
+                            .offset(x: 2, y: 2)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .onChange(of: photoPickerItem) { _, item in
+                        guard let item else { return }
+                        Task {
+                            if let data = try? await item.loadTransferable(type: Data.self) {
+                                selectedImageData = data
+                            }
+                        }
+                    }
+
+                    Text(selectedImageData != nil ? "Tap to change" : "Add photo (optional)")
+                        .paradoxText(theme.typography.caption)
+                        .foregroundStyle(theme.color.text.tertiary)
+                }
+                Spacer()
+            }
+
             fieldGroup("First Name") {
                 TextField("John", text: $firstName)
                     .paradoxTextFieldStyle()
@@ -105,23 +172,10 @@ struct ProfileSetupView: View {
                     .paradoxTextFieldStyle()
             }
 
-            fieldGroup("Sport") {
-                Picker("Sport", selection: $sport) {
-                    ForEach(Sport.allCases, id: \.self) { s in
-                        Text(s.displayName).tag(s)
-                    }
-                }
-                .pickerStyle(.menu)
-                .padding(theme.spacing.md)
-                .background(theme.color.surface.secondary)
-                .clipShape(RoundedRectangle(cornerRadius: theme.radius.md))
-                .onChange(of: sport) { _, _ in position = "" }
-            }
-
             fieldGroup("Position") {
                 Picker("Position", selection: $position) {
                     Text("Select position").tag("")
-                    ForEach(sport.positions, id: \.self) { p in
+                    ForEach(footballPositions, id: \.self) { p in
                         Text(p).tag(p)
                     }
                 }
@@ -153,6 +207,11 @@ struct ProfileSetupView: View {
 
             fieldGroup("School Name") {
                 TextField("Lincoln High School", text: $schoolName)
+                    .paradoxTextFieldStyle()
+            }
+
+            fieldGroup("City") {
+                TextField("Austin", text: $schoolCity)
                     .paradoxTextFieldStyle()
             }
 
@@ -199,26 +258,102 @@ struct ProfileSetupView: View {
         }
     }
 
-    private var stepBio: some View {
+    private var stepStats: some View {
         VStack(alignment: .leading, spacing: theme.spacing.lg) {
-            Text("Your story")
-                .paradoxText(theme.typography.titleMedium)
-                .foregroundStyle(theme.color.text.primary)
-
             VStack(alignment: .leading, spacing: theme.spacing.xs) {
-                Text("Bio (optional)")
-                    .paradoxText(theme.typography.label)
-                    .foregroundStyle(theme.color.text.secondary)
+                Text("Game stats")
+                    .paradoxText(theme.typography.titleMedium)
+                    .foregroundStyle(theme.color.text.primary)
+                Text("All fields are optional — fill in what applies to last season.")
+                    .paradoxText(theme.typography.bodySmall)
+                    .foregroundStyle(theme.color.text.tertiary)
+            }
+
+            ForEach(PositionStats.fields(for: position), id: \.key) { field in
+                fieldGroup("\(field.label) (optional)") {
+                    TextField(field.placeholder, text: Binding(
+                        get: { statInputs[field.key] ?? "" },
+                        set: { statInputs[field.key] = $0.isEmpty ? nil : $0 }
+                    ))
+                    .paradoxTextFieldStyle()
+                    .keyboardType(field.isDecimal ? .decimalPad : .numberPad)
+                }
+            }
+
+            Divider()
+
+            fieldGroup("GPA (optional)") {
+                TextField("3.5", text: $gpa)
+                    .paradoxTextFieldStyle()
+                    .keyboardType(.decimalPad)
+            }
+
+            Divider()
+
+            fieldGroup("Bio (optional)") {
                 TextEditor(text: $bio)
                     .paradoxTextFieldStyle()
-                    .frame(minHeight: 120)
-                    .paradoxFieldMessage(
-                        bio.count > 160 ? .error("\(bio.count)/160 characters") :
-                        bio.count > 120 ? .warning("\(bio.count)/160 characters") : nil
-                    )
+                    .frame(minHeight: 100)
                 Text("\(bio.count)/160")
                     .paradoxText(theme.typography.caption)
+                    .foregroundStyle(bio.count > 160 ? theme.color.status.error : theme.color.text.tertiary)
+            }
+        }
+    }
+
+    private var stepSocialMedia: some View {
+        VStack(alignment: .leading, spacing: theme.spacing.lg) {
+            VStack(alignment: .leading, spacing: theme.spacing.xs) {
+                Text("Links & social media")
+                    .paradoxText(theme.typography.titleMedium)
+                    .foregroundStyle(theme.color.text.primary)
+                Text("All fields are optional — help scouts find your highlights and follow your journey.")
+                    .paradoxText(theme.typography.bodySmall)
                     .foregroundStyle(theme.color.text.tertiary)
+            }
+
+            fieldGroup("Hudl Link (optional)") {
+                TextField("https://www.hudl.com/profile/...", text: $hudlLink)
+                    .paradoxTextFieldStyle()
+                    .keyboardType(.URL)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+            }
+
+            fieldGroup("Instagram (optional)") {
+                HStack {
+                    Text("@")
+                        .paradoxText(theme.typography.body)
+                        .foregroundStyle(theme.color.text.tertiary)
+                    TextField("username", text: $instagram)
+                        .paradoxTextFieldStyle()
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                }
+            }
+
+            fieldGroup("X / Twitter (optional)") {
+                HStack {
+                    Text("@")
+                        .paradoxText(theme.typography.body)
+                        .foregroundStyle(theme.color.text.tertiary)
+                    TextField("username", text: $twitter)
+                        .paradoxTextFieldStyle()
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                }
+            }
+
+            fieldGroup("TikTok (optional)") {
+                HStack {
+                    Text("@")
+                        .paradoxText(theme.typography.body)
+                        .foregroundStyle(theme.color.text.tertiary)
+                    TextField("username", text: $tiktok)
+                        .paradoxTextFieldStyle()
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                }
             }
         }
     }
@@ -232,13 +367,28 @@ struct ProfileSetupView: View {
             ParadoxCard {
                 VStack(alignment: .leading, spacing: theme.spacing.md) {
                     reviewRow("Name", value: "\(firstName) \(lastName)")
-                    reviewRow("Sport", value: "\(sport.displayName) — \(position)")
-                    reviewRow("School", value: "\(schoolName), \(schoolState)")
+                    reviewRow("Sport", value: "Football — \(position)")
+                    reviewRow("School", value: "\(schoolName), \(schoolCity), \(schoolState)")
                     reviewRow("Grad Year", value: "Class of \(graduationYear)")
                     reviewRow("Height", value: "\(heightFeet)'\(heightInches)\"")
                     reviewRow("Weight", value: "\(weightLbs) lbs")
+                    if !gpa.isEmpty {
+                        reviewRow("GPA", value: gpa)
+                    }
                     if !bio.isEmpty {
                         reviewRow("Bio", value: bio)
+                    }
+                    if !hudlLink.isEmpty {
+                        reviewRow("Hudl", value: hudlLink)
+                    }
+                    if !instagram.isEmpty {
+                        reviewRow("Instagram", value: "@\(instagram)")
+                    }
+                    if !twitter.isEmpty {
+                        reviewRow("Twitter", value: "@\(twitter)")
+                    }
+                    if !tiktok.isEmpty {
+                        reviewRow("TikTok", value: "@\(tiktok)")
                     }
                 }
             }
@@ -275,11 +425,52 @@ struct ProfileSetupView: View {
     private var stepIsValid: Bool {
         switch step {
         case 1: return !firstName.isEmpty && !lastName.isEmpty && !position.isEmpty
-        case 2: return !schoolName.isEmpty
-        case 3: return bio.count <= 160
-        case 4: return true
+        case 2: return !schoolName.isEmpty && !schoolCity.isEmpty
+        case 3: return bio.count <= 160  // all stat fields optional
+        case 4: return true  // social links all optional
+        case 5: return true
         default: return false
         }
+    }
+
+    // MARK: - Helpers
+
+    private func buildStats() -> [String: AnyCodable] {
+        var result: [String: AnyCodable] = [:]
+        let fields = PositionStats.fields(for: position)
+        for field in fields {
+            guard let raw = statInputs[field.key], !raw.isEmpty else { continue }
+            let cleaned = raw.replacingOccurrences(of: ",", with: "")
+            if field.isDecimal, let d = Double(cleaned) {
+                result[field.key] = AnyCodable(d)
+            } else if let i = Int(cleaned) {
+                result[field.key] = AnyCodable(i)
+            }
+        }
+        let cleanedGPA = gpa.trimmingCharacters(in: .whitespaces)
+        if !cleanedGPA.isEmpty, let d = Double(cleanedGPA) {
+            result["gpa"] = AnyCodable(d)
+        }
+        return result
+    }
+
+    private func compressForUpload(_ data: Data) -> Data? {
+        guard let uiImage = UIImage(data: data) else { return nil }
+        let maxDimension: CGFloat = 800
+        let scale = min(maxDimension / uiImage.size.width, maxDimension / uiImage.size.height, 1)
+        let newSize = CGSize(width: uiImage.size.width * scale, height: uiImage.size.height * scale)
+        let renderer = UIGraphicsImageRenderer(size: newSize)
+        let resized = renderer.image { _ in uiImage.draw(in: CGRect(origin: .zero, size: newSize)) }
+        return resized.jpegData(compressionQuality: 0.8)
+    }
+
+    private func buildContactInfo() -> [String: String]? {
+        var result: [String: String] = [:]
+        if !hudlLink.isEmpty { result["hudl"] = hudlLink }
+        if !instagram.isEmpty { result["instagram"] = instagram }
+        if !twitter.isEmpty { result["twitter"] = twitter }
+        if !tiktok.isEmpty { result["tiktok"] = tiktok }
+        return result.isEmpty ? nil : result
     }
 
     // MARK: - Create Profile
@@ -292,15 +483,18 @@ struct ProfileSetupView: View {
         Task {
             defer { isLoading = false }
             do {
+                let parsedStats = buildStats()
                 try await athleteService.createProfile(
                     userId: userId,
                     firstName: firstName,
                     lastName: lastName,
-                    sport: sport.rawValue,
+                    sport: "football",
                     position: position,
                     schoolName: schoolName,
+                    schoolCity: schoolCity,
                     schoolState: schoolState,
-                    graduationYear: graduationYear
+                    graduationYear: graduationYear,
+                    stats: parsedStats
                 )
                 if !bio.isEmpty {
                     try await athleteService.updateBio(bio)
@@ -309,6 +503,15 @@ struct ProfileSetupView: View {
                     heightInches: totalHeightInches,
                     weightLbs: weightLbs
                 )
+                if let contactInfo = buildContactInfo() {
+                    try await athleteService.updateContactInfo(contactInfo)
+                }
+                // Upload profile photo if one was selected
+                if let imageData = selectedImageData,
+                   let compressed = compressForUpload(imageData),
+                   let profileId = athleteService.profile?.userId {
+                    try? await athleteService.uploadProfileImage(userId: profileId, imageData: compressed)
+                }
                 appState.completeOnboarding()
             } catch {
                 errorMessage = error.localizedDescription

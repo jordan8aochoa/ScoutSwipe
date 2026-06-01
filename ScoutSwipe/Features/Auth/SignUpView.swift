@@ -12,12 +12,14 @@ struct SignUpView: View {
     @State private var isLoading = false
     @State private var errorMessage: String?
     @State private var navigateToRole = false
+    @State private var ageConfirmed = false
+    @State private var termsAccepted = false
 
     private let authService = AuthService.shared
 
     private var passwordsMatch: Bool { password == confirmPassword || confirmPassword.isEmpty }
     private var isValid: Bool {
-        !email.isEmpty && password.count >= 8 && password == confirmPassword
+        !email.isEmpty && password.count >= 8 && password == confirmPassword && ageConfirmed && termsAccepted
     }
 
     var body: some View {
@@ -69,6 +71,50 @@ struct SignUpView: View {
                         }
                     }
 
+                    // Age gate
+                    Button {
+                        ageConfirmed.toggle()
+                    } label: {
+                        HStack(alignment: .top, spacing: theme.spacing.sm) {
+                            Image(systemName: ageConfirmed ? "checkmark.square.fill" : "square")
+                                .foregroundStyle(ageConfirmed ? theme.color.accent.primary : theme.color.text.tertiary)
+                                .font(.title3)
+                            Text("I confirm that I am 13 years of age or older.")
+                                .paradoxText(theme.typography.bodySmall)
+                                .foregroundStyle(theme.color.text.primary)
+                                .multilineTextAlignment(.leading)
+                            Spacer()
+                        }
+                    }
+                    .buttonStyle(.plain)
+
+                    // Terms agreement
+                    Button {
+                        termsAccepted.toggle()
+                    } label: {
+                        HStack(alignment: .top, spacing: theme.spacing.sm) {
+                            Image(systemName: termsAccepted ? "checkmark.square.fill" : "square")
+                                .foregroundStyle(termsAccepted ? theme.color.accent.primary : theme.color.text.tertiary)
+                                .font(.title3)
+                            Group {
+                                Text("I agree to the ")
+                                    .foregroundStyle(theme.color.text.primary)
+                                + Text("Terms of Service")
+                                    .foregroundStyle(theme.color.accent.primary)
+                                + Text(" and ")
+                                    .foregroundStyle(theme.color.text.primary)
+                                + Text("Privacy Policy")
+                                    .foregroundStyle(theme.color.accent.primary)
+                                + Text(".")
+                                    .foregroundStyle(theme.color.text.primary)
+                            }
+                            .paradoxText(theme.typography.bodySmall)
+                            .multilineTextAlignment(.leading)
+                            Spacer()
+                        }
+                    }
+                    .buttonStyle(.plain)
+
                     // Error
                     if let msg = errorMessage {
                         ParadoxCard {
@@ -84,6 +130,15 @@ struct SignUpView: View {
                         .controlSize(.large)
                         .paradoxLoading(isLoading)
                         .disabled(!isValid || isLoading)
+
+                    // Sign in link
+                    HStack(spacing: 4) {
+                        Text("Already have an account?")
+                            .paradoxText(theme.typography.bodySmall)
+                            .foregroundStyle(theme.color.text.tertiary)
+                        Button("Sign In") { dismiss() }
+                            .buttonStyle(.paradoxLink)
+                    }
 
                     NavigationLink(value: navigateToRole) {
                         EmptyView()

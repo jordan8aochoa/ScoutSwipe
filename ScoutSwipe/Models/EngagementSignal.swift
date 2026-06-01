@@ -7,7 +7,7 @@ enum SignalType: String, Codable, Sendable {
     var displayName: String {
         switch self {
         case .profileView: return "Profile Views"
-        case .swipeRight:  return "Interested Coaches"
+        case .swipeRight:  return "Saves"
         }
     }
 }

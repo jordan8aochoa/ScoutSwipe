@@ -27,5 +27,8 @@ struct CoachTabView: View {
             ])
         }
         .ignoresSafeArea(.keyboard)
+        .onReceive(NotificationCenter.default.publisher(for: .navigateToSaved)) { _ in
+            selectedTab = .saved
+        }
     }
 }

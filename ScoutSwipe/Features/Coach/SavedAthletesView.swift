@@ -8,6 +8,8 @@ struct SavedAthletesView: View {
     @State private var isLoading = false
     @State private var searchQuery = ""
     @State private var selectedAthlete: AthleteProfile?
+    @State private var noteAthlete: AthleteProfile?
+    @State private var noteText = ""
 
     private let feedService = SwipeFeedService.shared
     private let coachService = CoachService.shared
@@ -56,11 +58,36 @@ struct SavedAthletesView: View {
             } else {
                 List {
                     ForEach(filtered) { athlete in
-                        SavedAthleteRow(athlete: athlete)
-                            .contentShape(Rectangle())
-                            .onTapGesture { selectedAthlete = athlete }
-                            .listRowBackground(theme.color.background.primary)
-                            .listRowSeparatorTint(theme.color.border.subtle)
+                        HStack(spacing: 0) {
+                            SavedAthleteRow(athlete: athlete)
+                                .contentShape(Rectangle())
+                                .onTapGesture { selectedAthlete = athlete }
+
+                            // Star — top priority toggle
+                            Button {
+                                togglePriority(athlete: athlete)
+                            } label: {
+                                Image(systemName: athlete.isTopPriority ? "star.fill" : "star")
+                                    .foregroundStyle(athlete.isTopPriority ? Color.yellow : theme.color.text.tertiary)
+                                    .font(.system(size: 18))
+                                    .frame(width: 40)
+                            }
+                            .buttonStyle(.plain)
+
+                            // Note
+                            Button {
+                                noteAthlete = athlete
+                                noteText = athlete.note ?? ""
+                            } label: {
+                                Image(systemName: athlete.note?.isEmpty == false ? "note.text" : "note.text.badge.plus")
+                                    .foregroundStyle(athlete.note?.isEmpty == false ? theme.color.accent.primary : theme.color.text.tertiary)
+                                    .font(.system(size: 18))
+                                    .frame(width: 40)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        .listRowBackground(theme.color.background.primary)
+                        .listRowSeparatorTint(theme.color.border.subtle)
                     }
                 }
                 .listStyle(.plain)
@@ -70,6 +97,16 @@ struct SavedAthletesView: View {
         .background(theme.color.background.primary.ignoresSafeArea())
         .sheet(item: $selectedAthlete) { athlete in
             AthleteDetailView(athlete: athlete)
+        }
+        .sheet(item: $noteAthlete) { athlete in
+            ScoutNoteSheet(
+                athlete: athlete,
+                initialNote: noteText,
+                onSave: { note in
+                    guard let coachId = coachService.profile?.id else { return }
+                    Task { await feedService.updateNote(coachId: coachId, athleteId: athlete.id, note: note) }
+                }
+            )
         }
         .task {
             await loadSaved()
@@ -110,6 +147,18 @@ struct SavedAthletesView: View {
                 .foregroundStyle(theme.color.text.secondary)
             Spacer()
         }
+    }
+
+    // MARK: - Priority
+
+    private func togglePriority(athlete: AthleteProfile) {
+        guard let coachId = coachService.profile?.id,
+              let idx = athletes.firstIndex(where: { $0.id == athlete.id }) else { return }
+        let newValue = !athletes[idx].isTopPriority
+        athletes[idx].isTopPriority = newValue
+        // Re-sort: priority athletes float to top
+        athletes.sort { $0.isTopPriority && !$1.isTopPriority }
+        Task { await feedService.togglePriority(coachId: coachId, athleteId: athlete.id, isPriority: newValue) }
     }
 
     // MARK: - Load

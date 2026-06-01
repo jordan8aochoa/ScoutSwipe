@@ -5,6 +5,16 @@ import ParadoxUI
 struct ScoutSwipeApp: App {
     @State private var appState = AppState.shared
 
+    init() {
+        // OneSignal — push notifications
+        let oneSignalAppId = Bundle.main.object(forInfoDictionaryKey: "ONESIGNAL_APP_ID") as? String ?? ""
+        NotificationService.initialize(appId: oneSignalAppId)
+
+        // RevenueCat — in-app purchases
+        let revenueCatKey = Bundle.main.object(forInfoDictionaryKey: "REVENUECAT_API_KEY") as? String ?? ""
+        PurchaseService.initialize(apiKey: revenueCatKey, userId: nil)
+    }
+
     var body: some Scene {
         WindowGroup {
             RootView()

@@ -196,8 +196,12 @@ function connect() {
       if (data?.session) {
         state.session = data.session;
         loadAthleteProfile().then(() => {
-          showToast('Session restored — signed in ✓');
-          if (state.screen === 'athlete-home') render();
+          if (state.realProfile) {
+            go('athlete-home');
+          } else {
+            // No athlete profile — could be a scout or new user
+            // Stay on welcome so they can choose their path
+          }
         });
       }
     });
@@ -218,47 +222,52 @@ window.addEventListener('DOMContentLoaded', () => {
 
 // ─── DATA ────────────────────────────────────────────────────────────────────
 const SCOUT_ATHLETES = [
-  { id:1, name:'Marcus Williams', pos:'QB', sport:'Football', school:'Lincoln High', state:'TX', year:2026,
-    height:"6'3\"", weight:'215 lbs', gradient:'linear-gradient(135deg,#1a2060,#300a50)', emoji:'🏈',
+  { id:1, name:'Marcus Williams', pos:'QB', sport:'Football', school:'Lincoln High', city:'Austin', state:'TX', year:2026,
+    height:"6'3\"", heightIn:75, weight:'215 lbs', weightNum:215, fortyNum:4.6,
+    gradient:'linear-gradient(135deg,#1a2060,#300a50)', emoji:'🏈', saveCount:312,
     stats:['40yd: 4.6s','TD: 28','Rating: 112','GPA: 3.8'], bio:'Two-time district MVP. Committed to improving every week.',
     contact:{hudl:'https://hudl.com/profile/marcuswilliams',instagram:'@mwilliams_qb',twitter:'@mwilliams11'} },
-  { id:2, name:'Devon Carter', pos:'WR', sport:'Football', school:'Westview HS', state:'CA', year:2026,
-    height:"6'1\"", weight:'185 lbs', gradient:'linear-gradient(135deg,#1a4020,#104030)', emoji:'🏈',
-    stats:['REC: 68','YDS: 1240','TD: 14','4.4 40yd'], bio:'Explosive route runner with elite separation.',
+  { id:2, name:'Devon Carter', pos:'WR', sport:'Football', school:'Westview HS', city:'Los Angeles', state:'CA', year:2026,
+    height:"6'1\"", heightIn:73, weight:'185 lbs', weightNum:185, fortyNum:4.4,
+    gradient:'linear-gradient(135deg,#1a4020,#104030)', emoji:'🏈', saveCount:87,
+    stats:['REC: 68','YDS: 1240','TD: 14','40yd: 4.4s'], bio:'Explosive route runner with elite separation.',
     contact:{instagram:'@devoncarter_wr',email:'dcarter@westview.edu'} },
-  { id:3, name:'Jordan Hayes', pos:'RB', sport:'Football', school:'Central HS', state:'FL', year:2027,
-    height:"5'11\"", weight:'205 lbs', gradient:'linear-gradient(135deg,#402010,#201008)', emoji:'🏈',
-    stats:['Rush YDS: 1,820','TD: 22','YPC: 6.8','Rec: 34'], bio:'Physical runner who breaks tackles.',
+  { id:3, name:'Jordan Hayes', pos:'RB', sport:'Football', school:'Central HS', city:'Miami', state:'FL', year:2027,
+    height:"5'11\"", heightIn:71, weight:'205 lbs', weightNum:205, fortyNum:4.52,
+    gradient:'linear-gradient(135deg,#402010,#201008)', emoji:'🏈', saveCount:23,
+    stats:['Rush YDS: 1,820','TD: 22','YPC: 6.8','40yd: 4.52s'], bio:'Physical runner who breaks tackles.',
     contact:{instagram:'@jhayes_rb27'} },
-  { id:4, name:'Tyler Brooks', pos:'TE', sport:'Football', school:'North HS', state:'OH', year:2026,
-    height:"6'5\"", weight:'240 lbs', gradient:'linear-gradient(135deg,#203050,#102040)', emoji:'🏈',
-    stats:['REC: 44','YDS: 680','TD: 9','Block Grade: A'], bio:'Elite blocking TE who can win in the passing game.',
+  { id:4, name:'Tyler Brooks', pos:'TE', sport:'Football', school:'North HS', city:'Columbus', state:'OH', year:2026,
+    height:"6'5\"", heightIn:77, weight:'240 lbs', weightNum:240, fortyNum:4.75,
+    gradient:'linear-gradient(135deg,#203050,#102040)', emoji:'🏈', saveCount:156,
+    stats:['REC: 44','YDS: 680','TD: 9','40yd: 4.75s'], bio:'Elite blocking TE who can win in the passing game.',
     contact:{email:'tbrooks@northhs.edu'} },
-  { id:5, name:'Chris Morgan', pos:'LB', sport:'Football', school:'South HS', state:'GA', year:2027,
-    height:"6'2\"", weight:'225 lbs', gradient:'linear-gradient(135deg,#301020,#200818)', emoji:'🏈',
-    stats:['Tackles: 114','Sacks: 8.5','INT: 3','40yd: 4.58'], bio:'Relentless motor and football IQ.',
+  { id:5, name:'Chris Morgan', pos:'LB', sport:'Football', school:'South HS', city:'Atlanta', state:'GA', year:2027,
+    height:"6'2\"", heightIn:74, weight:'225 lbs', weightNum:225, fortyNum:4.58,
+    gradient:'linear-gradient(135deg,#301020,#200818)', emoji:'🏈', saveCount:471,
+    stats:['Tackles: 114','Sacks: 8.5','INT: 3','40yd: 4.58s'], bio:'Relentless motor and football IQ.',
     contact:{instagram:'@chrismorgan_lb'} },
 ];
 
 const DISCOVER_ATHLETES = [
-  { id:10, name:'Marcus Johnson', pos:'PG', sport:'Basketball', school:'Westlake High', state:'AZ', year:2026,
-    height:"6'1\"", weight:'175 lbs', gradient:'linear-gradient(135deg,#1a2060,#300a50)', emoji:'🏀',
-    stats:['PPG: 22.4','APG: 6.1','SPG: 2.3','3PT: 38%'], bio:'Two-time All-State guard.',
-    contact:{instagram:'@mjohnson_pg'} },
-  { id:11, name:'Zoe Williams', pos:'SF', sport:'Basketball', school:'Mesa HS', state:'CA', year:2026,
-    height:"6'0\"", weight:'160 lbs', gradient:'linear-gradient(135deg,#402060,#201040)', emoji:'🏀',
-    stats:['PPG: 18.7','RPG: 9.2','BPG: 2.8','FG%: 52'], bio:'Versatile forward, guard 1 through 5.',
-    contact:{instagram:'@zoewilliams_sf'} },
-  { id:12, name:'Jake Rivera', pos:'SS', sport:'Baseball', school:'Desert View HS', state:'TX', year:2027,
-    height:"6'0\"", weight:'185 lbs', gradient:'linear-gradient(135deg,#204020,#102018)', emoji:'⚾',
-    stats:['AVG: .378','HR: 12','RBI: 54','ERA: 2.1'], bio:'Switch hitter with premium arm.',
-    contact:{instagram:'@jake_rivera_ss'} },
-  { id:13, name:'Emma Chen', pos:'MF', sport:'Soccer', school:'North Seattle HS', state:'WA', year:2026,
-    height:"5'6\"", weight:'140 lbs', gradient:'linear-gradient(135deg,#003820,#001810)', emoji:'⚽',
-    stats:['Goals: 24','Assists: 18','KM/game: 9.8','Club: FC Seattle'], bio:'Creative midfielder, elite vision.',
-    contact:{instagram:'@emmachen_soccer'} },
-  { id:14, name:'Derek Thompson', pos:'LB', sport:'Football', school:'Palmetto HS', state:'FL', year:2027,
-    height:"6'3\"", weight:'230 lbs', gradient:'linear-gradient(135deg,#301020,#180810)', emoji:'🏈',
+  { id:10, name:'Marcus Johnson', pos:'WR', sport:'Football', school:'Westlake High', city:'Phoenix', state:'AZ', year:2026,
+    height:"6'1\"", weight:'185 lbs', saveCount:487, gradient:'linear-gradient(135deg,#1a2060,#300a50)', emoji:'🏈',
+    stats:['REC: 61','YDS: 1,080','TD: 12','40yd: 4.42'], bio:'Two-time All-State receiver with elite hands.',
+    contact:{instagram:'@mjohnson_wr'} },
+  { id:11, name:'Darius Williams', pos:'CB', sport:'Football', school:'Mesa HS', city:'San Diego', state:'CA', year:2026,
+    height:"6'0\"", weight:'180 lbs', saveCount:371, gradient:'linear-gradient(135deg,#402060,#201040)', emoji:'🏈',
+    stats:['INT: 6','PBU: 14','40yd: 4.38','Tackles: 48'], bio:'Lockdown corner with premier athleticism.',
+    contact:{instagram:'@dwilliams_cb'} },
+  { id:12, name:'Jake Rivera', pos:'OL', sport:'Football', school:'Desert View HS', city:'Houston', state:'TX', year:2027,
+    height:"6'5\"", weight:'295 lbs', saveCount:62, gradient:'linear-gradient(135deg,#204020,#102018)', emoji:'🏈',
+    stats:['Pancakes: 34','Sacks Allowed: 1','Grade: 91.2','Bench: 315'], bio:'Elite anchor with quick feet.',
+    contact:{instagram:'@jake_rivera_ol'} },
+  { id:13, name:'Elijah Chen', pos:'S', sport:'Football', school:'North HS', city:'Seattle', state:'WA', year:2026,
+    height:"6'2\"", weight:'205 lbs', saveCount:258, gradient:'linear-gradient(135deg,#003820,#001810)', emoji:'🏈',
+    stats:['Tackles: 88','INT: 5','FF: 3','40yd: 4.48'], bio:'Versatile safety who can play both box and deep.',
+    contact:{instagram:'@echen_safety'} },
+  { id:14, name:'Derek Thompson', pos:'LB', sport:'Football', school:'Palmetto HS', city:'Orlando', state:'FL', year:2027,
+    height:"6'3\"", weight:'230 lbs', saveCount:18, gradient:'linear-gradient(135deg,#301020,#180810)', emoji:'🏈',
     stats:['Tackles: 98','Sacks: 11','INT: 4','40yd: 4.55'], bio:'Pass rush specialist, led Florida in sacks.',
     contact:{instagram:'@dthompson_lb'} },
 ];
@@ -267,12 +276,20 @@ const DISCOVER_ATHLETES = [
 let state = {
   screen: 'welcome',
   role: null,
+  signInRole: 'athlete',
   session: null,
   realProfile: null,      // athlete_profile row from DB
   realVideos: [],         // highlight_videos rows from DB
   scoutCardIdx: 0,
   discoverCardIdx: 0,
   savedAthletes: [],
+  scoutFilters: { positions:[], gradYears:[], state:null, minHeightIn:null, minWeightNum:null, maxFortyNum:null, minGPA:null },
+  athleteNotes: {},  // athleteId -> note string
+  priorityAthletes: new Set(),  // indices of top priority athletes
+  scoutProfile: null,
+  profileData: { position: '' },   // persists across setup steps
+  lastPassedAthlete: null,         // enables undo on left swipe
+  hasSeenSaveOnboarding: false,    // shows once after first interested swipe
   profileStep: 1,
   uploadProgress: 0,
   uploadStatus: '',       // 'idle' | 'uploading' | 'processing' | 'done' | 'error'
@@ -280,6 +297,7 @@ let state = {
   demoPlaybackId: localStorage.getItem('ss_demo_playback') || null,  // persists across reloads
   pendingMuxAssetId: null,
   pollInterval: null,
+  isPriority: false,      // demo priority status for athlete
 };
 
 // ─── ROUTER ──────────────────────────────────────────────────────────────────
@@ -298,13 +316,32 @@ function showToast(msg, color='var(--ok)') {
   setTimeout(() => t.classList.remove('show'), 2500);
 }
 
+// ─── BADGE SYSTEM ────────────────────────────────────────────────────────────
+function getBadge(saveCount) {
+  if (!saveCount) return null;
+  if (saveCount >= 450) return { name: 'Blue Chip',      bg: '#7c10c0', level: 5 };
+  if (saveCount >= 350) return { name: 'Top Recruit',    bg: '#c0202a', level: 4 };
+  if (saveCount >= 250) return { name: 'Elite Prospect', bg: '#a07800', level: 3 };
+  if (saveCount >= 150) return { name: 'Hot Prospect',   bg: '#607080', level: 2 };
+  if (saveCount >= 50)  return { name: 'Rising Star',    bg: '#7a5020', level: 1 };
+  return null;
+}
+
+function badgeHTML(saveCount) {
+  const b = getBadge(saveCount);
+  if (!b) return '';
+  return `<span style="background:${b.bg};color:white;font-size:10px;font-weight:700;
+    padding:3px 8px;border-radius:20px;letter-spacing:0.3px">${b.name}</span>`;
+}
+
 // ─── RENDER ──────────────────────────────────────────────────────────────────
 function render() {
   const phone = document.getElementById('phone');
   phone.innerHTML = '';
   const map = {
-    welcome: renderWelcome, 'role-select': renderRoleSelect, paywall: renderPaywall,
+    welcome: renderWelcome, 'sign-in': renderSignIn, 'role-select': renderRoleSelect, paywall: renderPaywall,
     'athlete-signup': renderSignup, 'scout-signup': renderScoutSignup,
+    'scout-profile-setup': renderScoutProfileSetup,
     'profile-setup': renderProfileSetup, 'athlete-home': renderAthleteHome,
     'athlete-discover': renderAthleteDiscover, 'athlete-activity': renderAthleteActivity,
     'athlete-settings': renderAthleteSettings, 'scout-feed': renderScoutFeed,
@@ -390,15 +427,100 @@ function triggerSwipe(mode, dir) {
   card.style.opacity = '0';
   setTimeout(() => {
     if (mode === 'scout') {
-      if (dir === 'right') { state.savedAthletes.push(SCOUT_ATHLETES[state.scoutCardIdx]); showToast('⭐ Saved to interested list!'); }
-      state.scoutCardIdx++;
-      go('scout-feed');
+      if (dir === 'right') {
+        const savedAthlete = SCOUT_ATHLETES[state.scoutCardIdx];
+        state.savedAthletes.push(savedAthlete);
+        state.lastPassedAthlete = null;
+        state.scoutCardIdx++;
+        if (!state.hasSeenSaveOnboarding) {
+          state.hasSeenSaveOnboarding = true;
+          showSaveOnboarding(savedAthlete);
+        } else {
+          go('scout-feed');
+        }
+      } else {
+        state.lastPassedAthlete = SCOUT_ATHLETES[state.scoutCardIdx];
+        state.scoutCardIdx++;
+        go('scout-feed');
+      }
     } else {
       if (dir === 'right') showToast('❤️ Liked!', 'var(--pink)');
       state.discoverCardIdx++;
       go('athlete-discover');
     }
   }, 340);
+}
+
+// ─── SAVE ONBOARDING POPUP ───────────────────────────────────────────────────
+function showSaveOnboarding(athlete) {
+  const phone = document.getElementById('phone');
+  const overlay = document.createElement('div');
+  overlay.id = 'save-onboarding-overlay';
+  overlay.style.cssText = 'position:absolute;inset:0;background:rgba(0,0,0,0.7);z-index:9800;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;border-radius:46px;overflow:hidden';
+
+  overlay.innerHTML = `
+    <div style="background:var(--bg);border-radius:28px 28px 0 0;width:100%;padding:28px 24px 44px;display:flex;flex-direction:column;gap:0">
+
+      <!-- Drag handle -->
+      <div style="display:flex;justify-content:center;margin-bottom:20px">
+        <div style="width:40px;height:5px;background:var(--border2);border-radius:3px"></div>
+      </div>
+
+      <!-- Saved confirmation -->
+      <div style="display:flex;align-items:center;gap:14px;background:var(--surface);border-radius:var(--r-lg);padding:14px;margin-bottom:20px">
+        <div style="width:48px;height:48px;border-radius:var(--r-lg);background:${athlete.gradient};display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">${athlete.emoji}</div>
+        <div>
+          <div style="font-size:15px;font-weight:700;color:var(--t1)">${athlete.name}</div>
+          <div style="font-size:12px;color:var(--ok);margin-top:2px;font-weight:600">✓ Saved to your list</div>
+        </div>
+      </div>
+
+      <!-- What happens next -->
+      <div style="font-size:18px;font-weight:800;margin-bottom:6px">What happens now?</div>
+      <div style="font-size:14px;color:var(--t3);margin-bottom:20px;line-height:1.5">Here's how saving an athlete works in ScoutSwipe.</div>
+
+      <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:28px">
+
+        <div style="display:flex;align-items:flex-start;gap:14px">
+          <div style="width:38px;height:38px;border-radius:50%;background:rgba(123,134,242,.15);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">⭐</div>
+          <div>
+            <div style="font-size:14px;font-weight:700;color:var(--t1)">Saved to your list</div>
+            <div style="font-size:13px;color:var(--t3);margin-top:3px;line-height:1.4">Find ${athlete.name.split(' ')[0]} anytime in the <strong style="color:var(--t2)">Saved tab</strong> — your personal prospect list.</div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:flex-start;gap:14px">
+          <div style="width:38px;height:38px;border-radius:50%;background:rgba(123,134,242,.15);display:flex;align-items:center;justify-content:circle;font-size:18px;flex-shrink:0;align-items:center;justify-content:center">📝</div>
+          <div>
+            <div style="font-size:14px;font-weight:700;color:var(--t1)">Add private notes</div>
+            <div style="font-size:13px;color:var(--t3);margin-top:3px;line-height:1.4">Tap the note icon next to any saved athlete to jot down your thoughts. Only you can see them.</div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:flex-start;gap:14px">
+          <div style="width:38px;height:38px;border-radius:50%;background:rgba(123,134,242,.15);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">🔒</div>
+          <div>
+            <div style="font-size:14px;font-weight:700;color:var(--t1)">Athlete sees interest, not you</div>
+            <div style="font-size:13px;color:var(--t3);margin-top:3px;line-height:1.4">${athlete.name.split(' ')[0]} will know a coach from your school is interested — but not your name.</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div style="display:flex;gap:10px">
+        <button onclick="document.getElementById('save-onboarding-overlay').remove();go('scout-saved')"
+          style="flex:1;height:50px;border-radius:var(--r-lg);background:var(--surface);color:var(--t1);border:1px solid var(--border2);font-size:15px;font-weight:600;cursor:pointer">
+          View Saved
+        </button>
+        <button onclick="document.getElementById('save-onboarding-overlay').remove();go('scout-feed')"
+          style="flex:1;height:50px;border-radius:var(--r-lg);background:var(--accent);color:#0B0B10;border:none;font-size:15px;font-weight:700;cursor:pointer">
+          Keep Swiping
+        </button>
+      </div>
+
+    </div>`;
+
+  phone.appendChild(overlay);
 }
 
 // ─── REAL AUTH ───────────────────────────────────────────────────────────────
@@ -411,8 +533,7 @@ async function signIn(email, password, role) {
     return;
   }
   const btn = document.getElementById('signin-btn');
-  btn.disabled = true;
-  btn.innerHTML = '<span class="spinner"></span>';
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>'; }
   try {
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
     if (error) throw error;
@@ -425,16 +546,20 @@ async function signIn(email, password, role) {
     }
   } catch(e) {
     showToast(e.message || 'Sign in failed', 'var(--err)');
-    btn.disabled = false;
-    btn.innerHTML = 'Sign In';
+    if (btn) { btn.disabled = false; btn.innerHTML = 'Sign In'; }
   }
 }
 
 async function signUp(email, password, role) {
   if (!sb) {
     showToast('Demo mode — connect Supabase for real auth');
-    if (role === 'athlete') { state.profileStep = 1; go('profile-setup'); }
-    else go('scout-feed');
+    if (role === 'athlete') {
+      state.profileStep = 1;
+      state.profileData = { position: '' };
+      go('profile-setup');
+    } else {
+      go('scout-profile-setup');
+    }
     return;
   }
   const btn = document.getElementById('signup-btn');
@@ -442,10 +567,44 @@ async function signUp(email, password, role) {
   btn.innerHTML = '<span class="spinner"></span>';
   try {
     const { data, error } = await sb.auth.signUp({ email, password });
-    if (error) throw error;
-    state.session = data.session;
-    if (role === 'athlete') { state.profileStep = 1; go('profile-setup'); }
-    else go('scout-feed');
+    if (error) {
+      // Already registered — sign in instead
+      if (error.message?.toLowerCase().includes('already') || error.status === 400) {
+        const { data: siData, error: siErr } = await sb.auth.signInWithPassword({ email, password });
+        if (siErr) throw siErr;
+        state.session = siData.session;
+        showToast('Welcome back — signed in ✓');
+      } else {
+        throw error;
+      }
+    } else {
+      // Email confirmation may be required — session will be null in that case.
+      // Try signing in immediately to get a live session.
+      if (!data.session) {
+        const { data: siData, error: siErr } = await sb.auth.signInWithPassword({ email, password });
+        if (!siErr && siData.session) {
+          state.session = siData.session;
+        } else {
+          // Confirmation required — still store whatever we have
+          state.session = data.session;
+        }
+      } else {
+        state.session = data.session;
+      }
+    }
+    if (role === 'athlete') {
+      await loadAthleteProfile();
+      // If they already have a profile, go straight home; otherwise start setup
+      if (state.realProfile) {
+        go('athlete-home');
+      } else {
+        state.profileStep = 1;
+        state.profileData = { position: '' };
+        go('profile-setup');
+      }
+    } else {
+      go('scout-profile-setup');
+    }
   } catch(e) {
     showToast(e.message || 'Sign up failed', 'var(--err)');
     btn.disabled = false;
@@ -461,11 +620,25 @@ async function loadAthleteProfile() {
     .maybeSingle();
   if (profile) {
     state.realProfile = profile;
-    state.realVideos = (profile.highlight_videos || []).sort((a,b) => a.sort_order - b.sort_order);
+    const videos = profile.highlight_videos || [];
+
+    // Apply saved localStorage order if it matches the current video IDs
+    const savedOrder = JSON.parse(localStorage.getItem('ss_video_order') || '[]');
+    if (savedOrder.length > 0 && savedOrder.every(id => videos.find(v => v.id === id))) {
+      const videoMap = Object.fromEntries(videos.map(v => [v.id, v]));
+      state.realVideos = savedOrder.map(id => videoMap[id]).filter(Boolean);
+      // Sync the saved order back to DB
+      if (sb && state.session) {
+        state.realVideos.forEach((v, idx) => {
+          sb.from('highlight_videos').update({ sort_order: idx + 1 }).eq('id', v.id);
+        });
+      }
+    } else {
+      state.realVideos = videos.sort((a,b) => a.sort_order - b.sort_order);
+    }
+
     if (state.realVideos.length > 0) {
-      // Always follow sort_order from DB — this respects saved reorders
-      const first = state.realVideos[0];
-      state.demoPlaybackId = first.mux_playback_id;
+      state.demoPlaybackId = state.realVideos[0].mux_playback_id;
       localStorage.setItem('ss_demo_playback', state.demoPlaybackId);
       if (['scout-feed','athlete-discover'].includes(state.screen)) render();
     }
@@ -473,19 +646,27 @@ async function loadAthleteProfile() {
 }
 
 // ─── VIDEO UPLOAD ─────────────────────────────────────────────────────────────
-function handleFileSelect(e) {
+async function handleFileSelect(e) {
   const file = e.target.files[0];
   if (!file) return;
   if (!sb) {
     showToast('Connect Supabase above first', 'var(--warn)');
     return;
   }
+  // Refresh session from Supabase if we don't have one in memory
   if (!state.session) {
-    showToast('Sign in to your athlete account first', 'var(--warn)');
+    const { data } = await sb.auth.getSession();
+    if (data?.session) {
+      state.session = data.session;
+      if (!state.realProfile) await loadAthleteProfile();
+    }
+  }
+  if (!state.session) {
+    showToast('Sign in to your account first', 'var(--warn)');
     return;
   }
   if (!state.realProfile) {
-    showToast('No athlete profile found — create one first', 'var(--warn)');
+    showToast('Complete your profile setup first', 'var(--warn)');
     return;
   }
   uploadVideo(file);
@@ -547,13 +728,17 @@ function pollForVideo(athleteId) {
       if (videos && videos.length > state.realVideos.length) {
         clearInterval(state.pollInterval);
         state.pollInterval = null;
+        const wasFirstVideo = state.realVideos.length === 0;
         state.realVideos = videos;
         state.uploadStatus = 'done';
         state.uploadedPlaybackId = videos[videos.length-1].mux_playback_id;
         state.demoPlaybackId = state.uploadedPlaybackId;
         localStorage.setItem('ss_demo_playback', state.demoPlaybackId);
-        showToast('🎉 Video ready! Now playing on all demo cards.');
+        showToast('🎉 Video ready!');
         render();
+        if (wasFirstVideo && !state.isPriority) {
+          setTimeout(() => showPriorityUpsell(), 800);
+        }
       }
     } catch(e) { /* keep polling */ }
   }, 3000);
@@ -638,8 +823,9 @@ function athleteCardInfo(a, playbackId) {
   return `<div class="card-info">
     <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px">
       <span style="font-size:13px">🏫</span>
-      <span style="font-size:13px;color:var(--t2)">${a.school||a.school_name} · ${a.state||a.school_state}</span>
+      <span style="font-size:13px;color:var(--t2)">${a.school||a.school_name} · ${a.city||a.school_city||''} ${a.state||a.school_state}</span>
       <span class="badge badge-accent" style="margin-left:auto">'${String(a.year||a.graduation_year).slice(2)}</span>
+      ${badgeHTML(a.saveCount||a.save_count||0)}
     </div>
     <div style="display:flex;gap:6px;margin-bottom:6px">
       ${a.height?`<span class="chip">📏 ${a.height}</span>`:''}
@@ -663,7 +849,49 @@ function renderWelcome() {
     </div>
     <div style="padding:24px;display:flex;flex-direction:column;gap:12px;background:var(--bg)">
       <button class="btn btn-primary" onclick="go('role-select')">Get Started</button>
-      <button class="btn btn-ghost" onclick="go('role-select')">Sign In</button>
+      <button class="btn btn-ghost" onclick="go('sign-in')">Sign In</button>
+    </div>`;
+  return el;
+}
+
+function renderSignIn() {
+  if (!state.signInRole) state.signInRole = 'athlete';
+  const el = document.createElement('div');
+  el.innerHTML = `${sbar()}${navBar('Sign In', `<button class="nav-btn" onclick="go('welcome')">Back</button>`)}
+    <div class="content" style="padding:24px;display:flex;flex-direction:column;gap:18px">
+      <div>
+        <div style="font-size:24px;font-weight:800;margin-bottom:4px">Welcome back</div>
+        <div style="font-size:14px;color:var(--t3)">Sign in to your ScoutSwipe account</div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button onclick="state.signInRole='athlete';render()"
+          style="padding:12px;border-radius:var(--r-md);border:2px solid ${state.signInRole==='athlete'?'var(--accent)':'var(--border)'};
+          background:${state.signInRole==='athlete'?'rgba(123,134,242,.12)':'var(--surface)'};
+          color:${state.signInRole==='athlete'?'var(--accent)':'var(--t2)'};font-weight:600;font-size:14px;cursor:pointer">
+          Athlete
+        </button>
+        <button onclick="state.signInRole='scout';render()"
+          style="padding:12px;border-radius:var(--r-md);border:2px solid ${state.signInRole==='scout'?'var(--accent)':'var(--border)'};
+          background:${state.signInRole==='scout'?'rgba(123,134,242,.12)':'var(--surface)'};
+          color:${state.signInRole==='scout'?'var(--accent)':'var(--t2)'};font-weight:600;font-size:14px;cursor:pointer">
+          Scout
+        </button>
+      </div>
+
+      <div class="field"><label>Email</label><input type="email" id="si-email" placeholder="you@email.com" style="-webkit-user-select:text;user-select:text"></div>
+      <div class="field"><label>Password</label><input type="password" id="si-pass" placeholder="Your password" style="-webkit-user-select:text;user-select:text"></div>
+
+      <button class="btn btn-primary" onclick="signIn(document.getElementById('si-email').value,document.getElementById('si-pass').value,state.signInRole)">Sign In</button>
+
+      <div style="text-align:center;font-size:13px;color:var(--t3)">
+        Don't have an account?
+        <span style="color:var(--accent);cursor:pointer" onclick="go('role-select')">Create one</span>
+      </div>
+
+      <div style="text-align:center">
+        <button class="btn btn-secondary" onclick="go(state.signInRole==='scout'?'scout-feed':'athlete-home')">Skip to Demo</button>
+      </div>
     </div>`;
   return el;
 }
@@ -676,10 +904,10 @@ function renderRoleSelect() {
         <div style="font-size:24px;font-weight:800;margin-bottom:4px">I am a...</div>
         <div style="font-size:14px;color:var(--t3)">Choose how you'll use ScoutSwipe</div>
       </div>
-      <div class="role-card" onclick="state.role='athlete';go('paywall')">
+      <div class="role-card" onclick="state.role='athlete';go('athlete-signup')">
         <div style="font-size:32px">🏃</div>
         <div style="flex:1">
-          <div style="font-size:17px;font-weight:700">Athlete <span class="badge badge-pink" style="margin-left:4px">$4.99/mo</span></div>
+          <div style="font-size:17px;font-weight:700">Athlete <span class="badge badge-ok" style="margin-left:4px">Free</span></div>
           <div style="font-size:12px;color:var(--t3);margin-top:3px;line-height:1.4">Create your profile & highlight reel. Get discovered by scouts.</div>
         </div>
         <div style="color:var(--t3)">›</div>
@@ -692,7 +920,7 @@ function renderRoleSelect() {
         </div>
         <div style="color:var(--t3)">›</div>
       </div>
-      <div style="text-align:center;font-size:13px;color:var(--t3)">Already have an account? <span style="color:var(--accent);cursor:pointer" onclick="go('athlete-signup')">Sign in</span></div>
+      <div style="text-align:center;font-size:13px;color:var(--t3)">Already have an account? <span style="color:var(--accent);cursor:pointer" onclick="go('sign-in')">Sign in</span></div>
     </div>`;
   return el;
 }
@@ -724,7 +952,7 @@ function renderPaywall() {
 function renderSignup() {
   const isSignIn = state.realProfile !== null;
   const el = document.createElement('div');
-  el.innerHTML = `${sbar()}${navBar('Athlete Account', `<button class="nav-btn" onclick="go('paywall')">Back</button>`)}
+  el.innerHTML = `${sbar()}${navBar('Athlete Account', `<button class="nav-btn" onclick="go('role-select')">Back</button>`)}
     <div class="content" style="padding:24px;display:flex;flex-direction:column;gap:16px">
       <div style="font-size:22px;font-weight:800">Welcome, Athlete 🏃</div>
       ${!sb ? `<div style="background:rgba(242,176,69,.12);border:1px solid rgba(242,176,69,.3);border-radius:var(--r-md);padding:12px;font-size:12px;color:var(--warn)">
@@ -732,11 +960,17 @@ function renderSignup() {
       </div>` : ''}
       <div class="field"><label>Email</label><input type="email" id="auth-email" placeholder="you@school.edu" style="-webkit-user-select:text;user-select:text"></div>
       <div class="field"><label>Password</label><input type="password" id="auth-pass" placeholder="Min 8 characters" style="-webkit-user-select:text;user-select:text"></div>
+      <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13px;color:var(--t2)">
+        <input type="checkbox" id="age-check" style="margin-top:2px;accent-color:var(--accent);flex-shrink:0">
+        I confirm that I am 13 years of age or older.
+      </label>
+      <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13px;color:var(--t2)">
+        <input type="checkbox" id="terms-check" style="margin-top:2px;accent-color:var(--accent);flex-shrink:0">
+        I agree to the <span style="color:var(--accent)">Terms of Service</span> and <span style="color:var(--accent)">Privacy Policy</span>.
+      </label>
       <button class="btn btn-primary" id="signup-btn" onclick="signUp(document.getElementById('auth-email').value,document.getElementById('auth-pass').value,'athlete')">Create Account</button>
-      <div class="divider"></div>
-      <div style="text-align:center;font-size:14px;color:var(--t3)">Already have an account?</div>
-      <button class="btn btn-ghost" id="signin-btn" onclick="signIn(document.getElementById('auth-email').value,document.getElementById('auth-pass').value,'athlete')">Sign In</button>
-      <button class="btn btn-secondary" onclick="go('athlete-home')">→ Skip to Demo</button>
+      <div style="text-align:center;font-size:13px;color:var(--t3)">Already have an account? <span style="color:var(--accent);cursor:pointer" onclick="go('sign-in')">Sign In</span></div>
+      <button class="btn btn-secondary" onclick="go('athlete-home')">Skip to Demo</button>
     </div>`;
   return el;
 }
@@ -753,57 +987,399 @@ function renderScoutSignup() {
       <div class="field"><label>Email</label><input type="email" id="scout-email" placeholder="your@email.com" style="-webkit-user-select:text;user-select:text"></div>
       <div class="field"><label>Password</label><input type="password" id="scout-pass" placeholder="Min 8 characters" style="-webkit-user-select:text;user-select:text"></div>
       <div class="field"><label>Sport You Scout</label>
-        <select><option>Football</option><option>Basketball</option><option>Baseball</option><option>Soccer</option></select>
+        <select><option>Football</option></select>
       </div>
+      <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13px;color:var(--t2)">
+        <input type="checkbox" id="scout-terms-check" style="margin-top:2px;accent-color:var(--accent);flex-shrink:0">
+        I agree to the <span style="color:var(--accent)">Terms of Service</span> and <span style="color:var(--accent)">Privacy Policy</span>.
+      </label>
       <button class="btn btn-primary" id="signup-btn" onclick="signUp(document.getElementById('scout-email').value,document.getElementById('scout-pass').value,'scout')">Create Account</button>
-      <button class="btn btn-ghost" id="signin-btn" onclick="signIn(document.getElementById('scout-email').value,document.getElementById('scout-pass').value,'scout')">Sign In</button>
-      <button class="btn btn-secondary" onclick="go('scout-feed')">→ Skip to Demo</button>
+      <div style="text-align:center;font-size:13px;color:var(--t3)">Already have an account? <span style="color:var(--accent);cursor:pointer" onclick="go('sign-in')">Sign In</span></div>
+      <button class="btn btn-secondary" onclick="go('scout-feed')">Skip to Demo</button>
     </div>`;
   return el;
 }
 
+function renderScoutProfileSetup() {
+  const el = document.createElement('div');
+  const titleOptions = ['Head Coach','Assistant Coach','Offensive Coordinator','Defensive Coordinator',
+    'Offensive Line Coach','Defensive Line Coach','Quarterbacks Coach','Running Backs Coach',
+    'Wide Receivers Coach','Linebackers Coach','Secondary Coach','Special Teams Coach',
+    'Recruiting Coordinator','Graduate Assistant'];
+  const states = ['AL','AK','AZ','AR','CA','CO','CT','DE','FL','GA','HI','ID','IL','IN','IA','KS',
+    'KY','LA','ME','MD','MA','MI','MN','MS','MO','MT','NE','NV','NH','NJ','NM','NY','NC','ND',
+    'OH','OK','OR','PA','RI','SC','SD','TN','TX','UT','VT','VA','WA','WV','WI','WY'];
+
+  el.innerHTML = `${sbar()}${navBar('Scout Profile')}
+    <div class="content" style="padding:24px;display:flex;flex-direction:column;gap:20px;overflow-y:auto">
+
+      <!-- Header -->
+      <div style="text-align:center;padding:8px 0 4px">
+        <div style="width:72px;height:72px;border-radius:50%;background:rgba(93,138,255,0.12);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:30px">🔭</div>
+        <div style="font-size:20px;font-weight:800;color:var(--t1)">Set up your scout profile</div>
+        <div style="font-size:13px;color:var(--t3);margin-top:4px">This is how athletes and the app identify you.</div>
+      </div>
+
+      <!-- Name row -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="field" style="margin:0"><label>First Name</label>
+          <input id="sp-first" placeholder="John" style="-webkit-user-select:text;user-select:text">
+        </div>
+        <div class="field" style="margin:0"><label>Last Name</label>
+          <input id="sp-last" placeholder="Smith" style="-webkit-user-select:text;user-select:text">
+        </div>
+      </div>
+
+      <!-- School -->
+      <div class="field"><label>School Name</label>
+        <input id="sp-school" placeholder="Lincoln High School" style="-webkit-user-select:text;user-select:text">
+      </div>
+
+      <!-- State -->
+      <div class="field"><label>State</label>
+        <select id="sp-state">
+          ${states.map(s => `<option value="${s}"${s==='TX'?' selected':''}>${s}</option>`).join('')}
+        </select>
+      </div>
+
+      <!-- Title -->
+      <div class="field"><label>Title (optional)</label>
+        <select id="sp-title">
+          <option value="">Select title</option>
+          ${titleOptions.map(t => `<option value="${t}">${t}</option>`).join('')}
+        </select>
+      </div>
+
+      <!-- Sport read-only -->
+      <div class="field"><label>Sport</label>
+        <div style="background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-md);padding:12px 14px;display:flex;justify-content:space-between;align-items:center">
+          <span style="color:var(--t1);font-size:15px">Football</span>
+          <span style="color:var(--accent);font-size:13px">✓</span>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="submitScoutProfile()">Start Scouting</button>
+      <div style="text-align:center;font-size:12px;color:var(--t3)">Free to use — no credit card required.</div>
+    </div>`;
+  return el;
+}
+
+window.submitScoutProfile = function() {
+  const first = document.getElementById('sp-first')?.value.trim();
+  const last  = document.getElementById('sp-last')?.value.trim();
+  const school = document.getElementById('sp-school')?.value.trim();
+  if (!first || !last || !school) {
+    showToast('Please fill in your name and school', 'var(--err)');
+    return;
+  }
+  state.scoutProfile = {
+    firstName: first,
+    lastName: last,
+    schoolName: school,
+    schoolState: document.getElementById('sp-state')?.value || 'TX',
+    title: document.getElementById('sp-title')?.value || null,
+    sport: 'football'
+  };
+  go('scout-feed');
+};
+
+// Position-specific stat field definitions
+const POSITION_STATS = {
+  QB:  [{key:'passing_yards',   label:'Passing Yards',       ph:'e.g. 2,400'},
+        {key:'passing_tds',     label:'Passing TDs',         ph:'e.g. 24'},
+        {key:'interceptions',   label:'Interceptions',       ph:'e.g. 6'},
+        {key:'completion_pct',  label:'Completion %',        ph:'e.g. 63.5'},
+        {key:'qb_rating',       label:'QB Rating',           ph:'e.g. 108.4'},
+        {key:'forty_time',      label:'40-Yard Dash',        ph:'e.g. 4.65'}],
+  RB:  [{key:'rushing_yards',   label:'Rushing Yards',       ph:'e.g. 1,500'},
+        {key:'rushing_tds',     label:'Rushing TDs',         ph:'e.g. 18'},
+        {key:'yards_per_carry', label:'Yards Per Carry',     ph:'e.g. 6.2'},
+        {key:'receptions',      label:'Receptions',          ph:'e.g. 28'},
+        {key:'receiving_yards', label:'Receiving Yards',     ph:'e.g. 240'},
+        {key:'forty_time',      label:'40-Yard Dash',        ph:'e.g. 4.48'}],
+  WR:  [{key:'receptions',      label:'Receptions',          ph:'e.g. 62'},
+        {key:'receiving_yards', label:'Receiving Yards',     ph:'e.g. 1,100'},
+        {key:'receiving_tds',   label:'Receiving TDs',       ph:'e.g. 12'},
+        {key:'yards_per_rec',   label:'Yards Per Reception', ph:'e.g. 17.7'},
+        {key:'forty_time',      label:'40-Yard Dash',        ph:'e.g. 4.42'}],
+  TE:  [{key:'receptions',      label:'Receptions',          ph:'e.g. 40'},
+        {key:'receiving_yards', label:'Receiving Yards',     ph:'e.g. 520'},
+        {key:'receiving_tds',   label:'Receiving TDs',       ph:'e.g. 7'},
+        {key:'blocking_grade',  label:'Blocking Grade',      ph:'e.g. 88.4'},
+        {key:'forty_time',      label:'40-Yard Dash',        ph:'e.g. 4.68'}],
+  OL:  [{key:'pancake_blocks',  label:'Pancake Blocks',      ph:'e.g. 32'},
+        {key:'sacks_allowed',   label:'Sacks Allowed',       ph:'e.g. 2'},
+        {key:'pass_block_grade',label:'Pass Block Grade',    ph:'e.g. 91.2'},
+        {key:'bench_press',     label:'Bench Press (lbs)',   ph:'e.g. 315'}],
+  DL:  [{key:'tackles',         label:'Tackles',             ph:'e.g. 54'},
+        {key:'sacks',           label:'Sacks',               ph:'e.g. 9.5'},
+        {key:'tackles_for_loss',label:'Tackles For Loss',    ph:'e.g. 14'},
+        {key:'hurries',         label:'QB Hurries',          ph:'e.g. 12'},
+        {key:'forty_time',      label:'40-Yard Dash',        ph:'e.g. 4.85'}],
+  LB:  [{key:'tackles',         label:'Tackles',             ph:'e.g. 98'},
+        {key:'sacks',           label:'Sacks',               ph:'e.g. 7.5'},
+        {key:'interceptions',   label:'Interceptions',       ph:'e.g. 3'},
+        {key:'pass_breakups',   label:'Pass Breakups',       ph:'e.g. 6'},
+        {key:'tackles_for_loss',label:'Tackles For Loss',    ph:'e.g. 11'},
+        {key:'forty_time',      label:'40-Yard Dash',        ph:'e.g. 4.58'}],
+  DB:  [{key:'interceptions',   label:'Interceptions',       ph:'e.g. 5'},
+        {key:'pass_breakups',   label:'Pass Breakups',       ph:'e.g. 12'},
+        {key:'tackles',         label:'Tackles',             ph:'e.g. 60'},
+        {key:'forced_fumbles',  label:'Forced Fumbles',      ph:'e.g. 2'},
+        {key:'forty_time',      label:'40-Yard Dash',        ph:'e.g. 4.45'}],
+  CB:  [{key:'interceptions',   label:'Interceptions',       ph:'e.g. 6'},
+        {key:'pass_breakups',   label:'Pass Breakups',       ph:'e.g. 14'},
+        {key:'tackles',         label:'Tackles',             ph:'e.g. 48'},
+        {key:'forced_fumbles',  label:'Forced Fumbles',      ph:'e.g. 2'},
+        {key:'forty_time',      label:'40-Yard Dash',        ph:'e.g. 4.38'}],
+  S:   [{key:'interceptions',   label:'Interceptions',       ph:'e.g. 5'},
+        {key:'pass_breakups',   label:'Pass Breakups',       ph:'e.g. 10'},
+        {key:'tackles',         label:'Tackles',             ph:'e.g. 80'},
+        {key:'forced_fumbles',  label:'Forced Fumbles',      ph:'e.g. 3'},
+        {key:'forty_time',      label:'40-Yard Dash',        ph:'e.g. 4.48'}],
+  K:   [{key:'fg_percentage',   label:'Field Goal %',        ph:'e.g. 82.4'},
+        {key:'long_fg',         label:'Long Field Goal',     ph:'e.g. 52'},
+        {key:'pat_percentage',  label:'PAT %',               ph:'e.g. 97.0'}],
+  P:   [{key:'punting_average', label:'Punting Average',     ph:'e.g. 43.2'},
+        {key:'long_punt',       label:'Long Punt',           ph:'e.g. 68'},
+        {key:'punts_inside_20', label:'Punts Inside 20',     ph:'e.g. 18'}],
+};
+
+function startEditProfile() {
+  const p = state.realProfile || {};
+  // Seed profileData from saved profile so all fields pre-populate
+  state.profileData = {
+    first_name:      p.first_name      || state.profileData.first_name || '',
+    last_name:       p.last_name       || state.profileData.last_name  || '',
+    position:        p.position        || state.profileData.position   || '',
+    graduation_year: p.graduation_year || state.profileData.graduation_year || 2026,
+    school_name:     p.school_name     || state.profileData.school_name || '',
+    school_city:     p.school_city     || state.profileData.school_city || '',
+    school_state:    p.school_state    || state.profileData.school_state || 'TX',
+    weight:          p.weight_lbs      ? String(p.weight_lbs) : (state.profileData.weight || ''),
+    heightFt:        p.height_inches   ? Math.floor(p.height_inches / 12) : (state.profileData.heightFt || ''),
+    heightIn:        p.height_inches   ? p.height_inches % 12 : (state.profileData.heightIn || ''),
+    height:          p.height_inches   ? `${Math.floor(p.height_inches/12)}'${p.height_inches%12}"` : (state.profileData.height || ''),
+    bio:             p.bio             || state.profileData.bio        || '',
+    gpa:             p.stats?.gpa      ? String(p.stats.gpa)           : (state.profileData.gpa || ''),
+    hudl:            p.contact_info?.hudl      || state.profileData.hudl      || '',
+    instagram:       p.contact_info?.instagram || state.profileData.instagram || '',
+    twitter:         p.contact_info?.twitter   || state.profileData.twitter   || '',
+    tiktok:          p.contact_info?.tiktok    || state.profileData.tiktok    || '',
+  };
+  state.profileStep = 1;
+  go('profile-setup');
+}
+
 function renderProfileSetup() {
   const el = document.createElement('div');
+  const totalSteps = 4;
   const dots = [1,2,3,4].map(i=>`<div class="dot ${i===state.profileStep?'active':''}"></div>`).join('');
   let body = '';
+
   if (state.profileStep === 1) {
-    body = `<div style="font-size:20px;font-weight:800;margin-bottom:16px">Tell us about yourself</div>
-      <div class="field"><label>First Name</label><input type="text" placeholder="First name" style="-webkit-user-select:text;user-select:text"></div>
-      <div class="field"><label>Last Name</label><input type="text" placeholder="Last name" style="-webkit-user-select:text;user-select:text"></div>
-      <div class="field"><label>Sport</label><select>
-        <option>Football</option><option>Basketball</option><option>Baseball</option><option>Soccer</option><option>Track & Field</option>
-      </select></div>
-      <div class="field"><label>Position</label><input type="text" placeholder="e.g. QB, PG, Shortstop" style="-webkit-user-select:text;user-select:text"></div>
-      <div class="field"><label>Graduation Year</label><select><option>2025</option><option selected>2026</option><option>2027</option><option>2028</option></select></div>`;
+    body = `
+      <div style="font-size:20px;font-weight:800;margin-bottom:4px">Tell us about yourself</div>
+      <div class="field"><label>First Name</label><input id="ps-fn" type="text" placeholder="First name" style="-webkit-user-select:text;user-select:text"></div>
+      <div class="field"><label>Last Name</label><input id="ps-ln" type="text" placeholder="Last name" style="-webkit-user-select:text;user-select:text"></div>
+      <div class="field"><label>Position</label>
+        <select id="ps-pos" onchange="state.profileData.position=this.value">
+          <option value="">Select position</option>
+          <option>QB</option><option>RB</option><option>WR</option><option>TE</option><option>OL</option>
+          <option>DL</option><option>LB</option><option>DB</option><option>CB</option><option>S</option>
+          <option>K</option><option>P</option>
+        </select>
+      </div>
+      <div class="field"><label>Graduation Year</label>
+        <select id="ps-yr"><option>2025</option><option selected>2026</option><option>2027</option><option>2028</option><option>2029</option></select>
+      </div>`;
+
   } else if (state.profileStep === 2) {
-    body = `<div style="font-size:20px;font-weight:800;margin-bottom:16px">Your school</div>
-      <div class="field"><label>School Name</label><input type="text" placeholder="e.g. Lincoln High School" style="-webkit-user-select:text;user-select:text"></div>
-      <div class="field"><label>State</label><select>
-        <option>AL</option><option>AK</option><option>AZ</option><option>CA</option><option>CO</option><option>FL</option><option>GA</option><option>IL</option><option>NY</option><option>OH</option><option>PA</option><option selected>TX</option><option>WA</option>
-      </select></div>`;
+    const d = state.profileData;
+    body = `
+      <div style="font-size:20px;font-weight:800;margin-bottom:4px">Your school &amp; size</div>
+      <div class="field"><label>School Name</label><input id="ps-school" type="text" placeholder="e.g. Lincoln High School" value="${d.school_name||''}" style="-webkit-user-select:text;user-select:text"></div>
+      <div class="field"><label>City</label><input id="ps-city" type="text" placeholder="e.g. Austin" value="${d.school_city||''}" style="-webkit-user-select:text;user-select:text"></div>
+      <div class="field"><label>State</label><select id="ps-state">
+        ${['AL','AK','AZ','AR','CA','CO','CT','DE','FL','GA','HI','ID','IL','IN','IA','KS','KY','LA','ME','MD','MA','MI','MN','MS','MO','MT','NE','NV','NH','NJ','NM','NY','NC','ND','OH','OK','OR','PA','RI','SC','SD','TN','TX','UT','VT','VA','WA','WV','WI','WY'].map(s=>`<option ${(d.school_state||'TX')===s?'selected':''}>${s}</option>`).join('')}
+      </select></div>
+      <div class="field"><label>Height</label>
+        <div style="display:flex;gap:8px">
+          <select id="ps-height-ft" style="flex:1">
+            <option value="">Feet</option>
+            <option ${d.heightFt===5?'selected':''} value="5">5 ft</option>
+            <option ${d.heightFt===6?'selected':''} value="6">6 ft</option>
+            <option ${d.heightFt===7?'selected':''} value="7">7 ft</option>
+          </select>
+          <select id="ps-height-in" style="flex:1">
+            <option value="">Inches</option>
+            ${[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>`<option value="${i}" ${d.heightIn===i?'selected':''}>${i} in</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Weight (lbs)</label><input id="ps-weight" type="number" placeholder="e.g. 195" value="${d.weight||''}" style="-webkit-user-select:text;user-select:text"></div>`;
+
   } else if (state.profileStep === 3) {
-    body = `<div style="font-size:20px;font-weight:800;margin-bottom:16px">Physical stats</div>
-      <div class="field"><label>Height</label><input type="text" placeholder='e.g. 6'"'"'2"' style="-webkit-user-select:text;user-select:text"></div>
-      <div class="field"><label>Weight (lbs)</label><input type="number" placeholder="e.g. 195" style="-webkit-user-select:text;user-select:text"></div>
-      <div class="field"><label>Bio</label><textarea placeholder="Tell scouts about yourself..." style="-webkit-user-select:text;user-select:text"></textarea></div>`;
+    const pos = state.profileData.position;
+    const fields = POSITION_STATS[pos] || [];
+    const fieldRows = fields.length
+      ? fields.map(f=>`<div class="field"><label>${f.label} <span style="font-size:11px;color:var(--t3)">(optional)</span></label>
+          <input type="text" placeholder="${f.ph}" inputmode="decimal" style="-webkit-user-select:text;user-select:text"></div>`).join('')
+      : `<div style="color:var(--t3);font-size:13px;padding:8px 0">Select a position in step 1 to see stat fields.</div>`;
+    body = `
+      <div style="font-size:20px;font-weight:800;margin-bottom:4px">Game stats</div>
+      <div style="font-size:13px;color:var(--t3);margin-bottom:8px">All fields are optional — fill in what applies to last season.</div>
+      ${fieldRows}
+      <div class="field"><label>GPA <span style="font-size:11px;color:var(--t3)">(optional)</span></label>
+        <input id="ps-gpa" type="text" inputmode="decimal" placeholder="e.g. 3.5" value="${state.profileData.gpa||''}" style="-webkit-user-select:text;user-select:text"></div>
+      <div style="height:1px;background:var(--border);margin:4px 0"></div>
+      <div class="field"><label>Bio <span style="font-size:11px;color:var(--t3)">(optional, 160 chars)</span></label>
+        <textarea id="ps-bio" placeholder="Tell scouts about yourself..." style="-webkit-user-select:text;user-select:text;resize:none;min-height:80px">${state.profileData.bio||''}</textarea></div>`;
+
   } else {
-    body = `<div style="font-size:20px;font-weight:800;margin-bottom:8px">Contact Info</div>
+    body = `
+      <div style="font-size:20px;font-weight:800;margin-bottom:4px">Contact Info</div>
       <div style="font-size:13px;color:var(--t3);margin-bottom:14px">All optional — scouts only see what you share</div>
-      <div class="field"><label>🎬 Hudl Profile URL</label><input type="url" placeholder="https://hudl.com/profile/..." style="-webkit-user-select:text;user-select:text"></div>
-      <div class="field"><label>📷 Instagram</label><input type="text" placeholder="@yourhandle" style="-webkit-user-select:text;user-select:text"></div>
-      <div class="field"><label>🐦 X / Twitter</label><input type="text" placeholder="@yourhandle" style="-webkit-user-select:text;user-select:text"></div>
-      <div class="field"><label>🎵 TikTok</label><input type="text" placeholder="@yourhandle" style="-webkit-user-select:text;user-select:text"></div>
-      <div class="field"><label>✉️ Email</label><input type="email" placeholder="your@school.edu" style="-webkit-user-select:text;user-select:text"></div>`;
+      <div class="field"><label>Hudl Profile URL</label><input id="ps-hudl" type="url" placeholder="https://hudl.com/profile/..." value="${state.profileData.hudl||''}" style="-webkit-user-select:text;user-select:text"></div>
+      <div class="field"><label>Instagram</label><input id="ps-ig" type="text" placeholder="@yourhandle" value="${state.profileData.instagram||''}" style="-webkit-user-select:text;user-select:text"></div>
+      <div class="field"><label>X / Twitter</label><input id="ps-tw" type="text" placeholder="@yourhandle" value="${state.profileData.twitter||''}" style="-webkit-user-select:text;user-select:text"></div>
+      <div class="field"><label>TikTok</label><input id="ps-tt" type="text" placeholder="@yourhandle" value="${state.profileData.tiktok||''}" style="-webkit-user-select:text;user-select:text"></div>`;
   }
-  el.innerHTML = `${sbar()}${navBar(`Step ${state.profileStep} of 4`, state.profileStep > 1 ? `<button class="nav-btn" onclick="state.profileStep--;render()">Back</button>` : '')}
+
+  el.innerHTML = `${sbar()}${navBar(`Step ${state.profileStep} of ${totalSteps}`,
+    state.profileStep > 1 ? `<button class="nav-btn" onclick="state.profileStep--;render()">Back</button>` : '')}
     <div class="step-dots">${dots}</div>
     <div class="content" style="padding:20px 24px;display:flex;flex-direction:column;gap:14px">${body}</div>
     <div style="padding:16px 24px;border-top:1px solid var(--border);flex-shrink:0">
-      <button class="btn btn-primary" onclick="${state.profileStep < 4 ? 'state.profileStep++;render()' : "go('athlete-home')"}">
-        ${state.profileStep < 4 ? 'Continue →' : '🎉 Finish & View Profile'}
+      <button class="btn btn-primary" onclick="advanceProfileSetup()">
+        ${state.profileStep < totalSteps ? 'Continue' : 'Finish & View Profile'}
       </button>
     </div>`;
+
+  // Restore values if returning to step 1
+  if (state.profileStep === 1) {
+    requestAnimationFrame(() => {
+      const d = state.profileData;
+      if (d.first_name)  { const el2 = el.querySelector('#ps-fn'); if(el2) el2.value = d.first_name; }
+      if (d.last_name)   { const el2 = el.querySelector('#ps-ln'); if(el2) el2.value = d.last_name; }
+      if (d.position)    { const el2 = el.querySelector('#ps-pos'); if(el2) el2.value = d.position; }
+      if (d.graduation_year) { const el2 = el.querySelector('#ps-yr'); if(el2) el2.value = d.graduation_year; }
+    });
+  }
   return el;
+}
+
+function advanceProfileSetup() {
+  const d = state.profileData;
+
+  if (state.profileStep === 1) {
+    d.first_name  = document.getElementById('ps-fn')?.value.trim() || d.first_name;
+    d.last_name   = document.getElementById('ps-ln')?.value.trim() || d.last_name;
+    d.position    = document.getElementById('ps-pos')?.value || d.position;
+    d.graduation_year = parseInt(document.getElementById('ps-yr')?.value) || d.graduation_year;
+    if (!d.first_name || !d.last_name || !d.position) {
+      showToast('Please fill in name and position', 'var(--warn)'); return;
+    }
+  } else if (state.profileStep === 2) {
+    d.school_name  = document.getElementById('ps-school')?.value.trim() || d.school_name;
+    d.school_city  = document.getElementById('ps-city')?.value.trim() || d.school_city;
+    d.school_state = document.getElementById('ps-state')?.value || d.school_state;
+    d.weight       = document.getElementById('ps-weight')?.value || d.weight;
+    const ft = document.getElementById('ps-height-ft')?.value;
+    const inches = document.getElementById('ps-height-in')?.value;
+    if (ft) { d.heightFt = parseInt(ft); d.heightIn = parseInt(inches) || 0; d.height = `${ft}'${inches || 0}"`; }
+    if (!d.school_name) { showToast('Please enter your school name', 'var(--warn)'); return; }
+  }
+
+  if (state.profileStep === 3) {
+    d.bio = document.getElementById('ps-bio')?.value.trim() || d.bio || '';
+    d.gpa = document.getElementById('ps-gpa')?.value.trim() || d.gpa || '';
+  } else if (state.profileStep === 4) {
+    d.hudl      = document.getElementById('ps-hudl')?.value.trim() || d.hudl || '';
+    d.instagram = document.getElementById('ps-ig')?.value.trim()   || d.instagram || '';
+    d.twitter   = document.getElementById('ps-tw')?.value.trim()   || d.twitter || '';
+    d.tiktok    = document.getElementById('ps-tt')?.value.trim()   || d.tiktok || '';
+  }
+
+  if (state.profileStep < 4) {
+    state.profileStep++;
+    render();
+  } else {
+    saveProfileAndFinish();
+  }
+}
+
+async function saveProfileAndFinish() {
+  const d = state.profileData;
+  const btn = document.querySelector('[onclick="advanceProfileSetup()"]');
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Saving...'; }
+
+  if (sb && state.session) {
+    try {
+      const userId = state.session.user.id;
+      const body = {
+        user_id:         userId,
+        first_name:      d.first_name  || 'Athlete',
+        last_name:       d.last_name   || '',
+        sport:           'Football',
+        position:        d.position    || 'QB',
+        school_name:     d.school_city ? `${d.school_name}, ${d.school_city}` : (d.school_name || ''),
+        school_state:    d.school_state|| 'TX',
+        graduation_year: d.graduation_year || 2026,
+        is_published:    false,
+      };
+      if (d.height) body.height_inches = parseHeight(d.height);
+      if (d.weight) body.weight_lbs = parseInt(d.weight) || null;
+
+      const { error } = await sb.from('athlete_profiles').upsert(body, { onConflict: 'user_id' });
+      if (error) {
+        console.error('Profile save error:', error);
+        showToast('DB error: ' + error.message, 'var(--err)');
+        if (btn) { btn.disabled = false; btn.innerHTML = 'Finish & View Profile'; }
+        return;
+      }
+      await loadAthleteProfile();
+      showToast('Profile saved ✓');
+    } catch(e) {
+      console.error('Profile save exception:', e);
+      showToast('Error: ' + (e.message || 'unknown'), 'var(--err)');
+      if (btn) { btn.disabled = false; btn.innerHTML = 'Finish & View Profile'; }
+      return;
+    }
+  } else {
+    // Demo mode — use in-memory profile
+    state.realProfile = {
+      first_name: d.first_name || 'Athlete',
+      last_name:  d.last_name  || '',
+      position:   d.position   || 'QB',
+      sport:      'Football',
+      graduation_year: d.graduation_year || 2026,
+      school_name:  d.school_name || '',
+      school_city:  d.school_city || '',
+      school_state: d.school_state|| 'TX',
+      is_published: false,
+    };
+  }
+  go('athlete-home');
+}
+
+function togglePublishDemo() {
+  if (!state.realProfile) return;
+  if (state.realVideos.length === 0) {
+    showToast('Upload a highlight video first — required to appear in scouts\' feeds', 'var(--warn)');
+    return;
+  }
+  state.realProfile.is_published = !state.realProfile.is_published;
+  const msg = state.realProfile.is_published ? '✓ Profile published — scouts can now find you!' : 'Profile hidden';
+  showToast(msg, state.realProfile.is_published ? 'var(--ok)' : 'var(--surface)');
+  render();
+}
+
+function parseHeight(str) {
+  if (!str) return null;
+  const m = str.match(/(\d+)['\u2019]?\s*(\d*)/);
+  if (!m) return null;
+  return parseInt(m[1]) * 12 + (parseInt(m[2]) || 0);
 }
 
 function renderAthleteHome() {
@@ -823,12 +1399,15 @@ function renderAthleteHome() {
       ${state.uploadStatus === 'processing' ? '<div style="font-size:11px;color:var(--t3);margin-top:6px">This takes about 1 minute. Hang tight!</div>' : ''}
     </div>`;
   } else if (videos.length < 3) {
-    uploadSection = `<div class="upload-zone">
+    const isFirstUpload = videos.length === 0;
+    uploadSection = `<div class="upload-zone" style="${isFirstUpload ? 'border-color:var(--accent);background:rgba(123,134,242,.06)' : ''}">
       <input type="file" accept="video/*" id="video-file-input" onchange="handleFileSelect(event)">
       <div style="font-size:36px;margin-bottom:8px">📹</div>
-      <div style="font-size:14px;font-weight:600">Tap to upload highlight video</div>
-      <div style="font-size:12px;color:var(--t3);margin-top:4px">MP4, MOV · Any length</div>
-    </div>`;
+      <div style="font-size:14px;font-weight:600">${isFirstUpload ? 'Upload your first highlight video' : 'Add another highlight'}</div>
+      <div style="font-size:12px;color:var(--t3);margin-top:4px">MP4, MOV · Any length · Up to ${3 - videos.length} more</div>
+      ${isFirstUpload ? `<div style="font-size:11px;color:var(--accent);margin-top:8px;font-weight:600">⚡ Video is required to appear in scouts' feeds</div>` : ''}
+    </div>
+    ${isFirstUpload ? `<button onclick="previewPriorityUpsell()" style="margin-top:10px;background:none;border:1px dashed var(--border2);border-radius:var(--r-md);color:var(--t3);font-size:12px;padding:8px 14px;cursor:pointer;width:100%">👁 Preview Priority upsell (demo)</button>` : ''}`;
   }
 
   // Real videos list
@@ -852,6 +1431,7 @@ function renderAthleteHome() {
           ${i < videos.length-1 ? `<button onclick="moveVideo(${i},1)" style="background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r-sm);color:var(--t1);width:28px;height:28px;cursor:pointer;font-size:14px">↓</button>` : '<div style="width:28px"></div>'}
         </div>
         <button onclick="togglePreviewPicker(${i})" class="scissor-btn" style="background:none;border:none;color:var(--accent);cursor:pointer;font-size:18px" title="Set preview start time">✂️</button>
+        <button onclick="deleteVideo('${v.id}', ${i})" style="background:none;border:none;color:var(--err);cursor:pointer;font-size:16px;padding:4px" title="Delete video">🗑</button>
       </div>
       <div id="preview-picker-${i}" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
@@ -872,13 +1452,16 @@ function renderAthleteHome() {
   const previewPos = p ? p.position : 'QB';
   const previewSport = p ? p.sport : 'Football';
   const previewYear = p ? p.graduation_year : 2026;
-  const previewSchool = p ? `${p.school_name} · ${p.school_state}` : 'Lincoln High · TX';
+  const previewSchool = p ? `${p.school_name} · ${p.school_city ? p.school_city+', ' : ''}${p.school_state}` : 'Lincoln High · Austin, TX';
+
+  const priorityBadgeHtml = '';
 
   const cardPreview = firstVideo
     ? `<div style="border-radius:var(--r-xl);overflow:hidden;border:1px solid var(--border);box-shadow:0 8px 24px rgba(0,0,0,0.4)">
         <div style="height:160px;position:relative;background:#000">
           <video data-playback="${firstVideo.mux_playback_id}" autoplay muted playsinline loop
             style="width:100%;height:100%;object-fit:cover"></video>
+          ${priorityBadgeHtml}
           <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top,rgba(0,0,0,0.85),transparent);padding:16px 12px 10px">
             <div style="font-size:17px;font-weight:800;color:white">${previewName}</div>
             <div style="font-size:12px;color:rgba(255,255,255,0.8)">${previewPos} · ${previewSport}</div>
@@ -890,7 +1473,8 @@ function renderAthleteHome() {
       </div>`
     : `<div style="border-radius:var(--r-xl);overflow:hidden;border:1px solid var(--border)">
         <div style="height:150px;background:linear-gradient(135deg,#252060,#1a1040);position:relative;display:flex;align-items:center;justify-content:center">
-          <div style="text-align:center;color:rgba(255,255,255,0.4)"><div style="font-size:32px">📹</div><div style="font-size:12px;margin-top:4px">Upload a video to preview</div></div>
+          <div style="text-align:center;color:rgba(255,255,255,0.4)"><div style="font-size:32px">📹</div><div style="font-size:12px;margin-top:4px">Upload a video to preview your card</div></div>
+          ${priorityBadgeHtml}
           <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top,rgba(0,0,0,0.85),transparent);padding:14px 12px 10px">
             <div style="font-size:17px;font-weight:800;color:white">${previewName}</div>
             <div style="font-size:12px;color:rgba(255,255,255,0.8)">${previewPos} · ${previewSport}</div>
@@ -901,20 +1485,31 @@ function renderAthleteHome() {
         </div>
       </div>`;
 
+  const welcomeBanner = (videos.length === 0 && !state.uploadStatus)
+    ? `<div style="background:linear-gradient(135deg,rgba(123,134,242,.18),rgba(123,134,242,.06));border:1px solid rgba(123,134,242,.3);border-radius:var(--r-lg);padding:14px 16px;display:flex;gap:12px;align-items:flex-start">
+        <div style="font-size:22px">🎉</div>
+        <div>
+          <div style="font-size:14px;font-weight:700">Profile created!</div>
+          <div style="font-size:12px;color:var(--t3);margin-top:3px;line-height:1.4">Upload a highlight video below to go live. Scouts can't see you until you have a video.</div>
+        </div>
+      </div>` : '';
+
   el.innerHTML = `${sbar()}
     <div class="nav">
       <span class="nav-title">My Profile</span>
-      <button class="btn btn-primary btn-sm" style="margin-left:auto;position:relative;z-index:1">${p?.is_published ? 'Published' : 'Hidden'}</button>
+      <button class="btn btn-sm" onclick="${videos.length === 0 ? "showToast('Upload a highlight video first — required to appear in scouts\\' feeds','var(--warn)')" : "togglePublishDemo()"}" style="margin-left:auto;position:relative;z-index:1;background:${p?.is_published ? 'var(--accent)' : videos.length === 0 ? 'var(--surface2)' : 'var(--surface)'};color:${p?.is_published ? '#0B0B10' : videos.length === 0 ? 'var(--t3)' : 'var(--t1)'};border:${p?.is_published ? 'none' : '1px solid var(--border2)'}">${p?.is_published ? 'Published ✓' : videos.length === 0 ? '🔒 Hidden' : 'Hidden'}</button>
     </div>
     <div class="content" style="padding:14px 16px;display:flex;flex-direction:column;gap:14px">
+      ${welcomeBanner}
       <div style="font-size:11px;color:var(--t3);text-align:center">How scouts see your card</div>
       ${cardPreview}
       <div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
           <span style="font-size:15px;font-weight:600">Profile Completeness</span>
-          <span style="font-size:15px;font-weight:700;color:var(--accent)">${p ? (videos.length > 0 ? 80 : 60) : 80}%</span>
+          <span style="font-size:15px;font-weight:700;color:var(--accent)">${p ? (videos.length > 0 ? 80 : 45) : 80}%</span>
         </div>
-        <div class="progress-track"><div class="progress-fill" style="width:${p ? (videos.length > 0 ? 80 : 60) : 80}%"></div></div>
+        <div class="progress-track"><div class="progress-fill" style="width:${p ? (videos.length > 0 ? 80 : 45) : 80}%"></div></div>
+        ${videos.length === 0 ? `<div style="font-size:12px;color:var(--warn);margin-top:6px;display:flex;align-items:center;gap:5px">⚠️ A highlight video is required to appear in scouts' feeds.</div>` : `<div style="font-size:12px;color:var(--t3);margin-top:6px">Add a bio to boost your visibility in the feed.</div>`}
       </div>
       <div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
@@ -964,26 +1559,61 @@ function renderAthleteDiscover() {
 
 function renderAthleteActivity() {
   const el = document.createElement('div');
+
+  const mockNotifications = [
+    { school: 'Westlake High School', state: 'TX', sport: 'Football', time: 'Today' },
+    { school: 'Lake Travis High School', state: 'TX', sport: 'Football', time: 'Today' },
+    { school: 'Allen High School', state: 'TX', sport: 'Football', time: 'Yesterday' },
+    { school: 'Katy High School', state: 'TX', sport: 'Football', time: '3 days ago' },
+    { school: 'North Shore High School', state: 'TX', sport: 'Football', time: 'May 27' },
+  ];
+
+  const notifCards = mockNotifications.map(n => `
+    <div class="card" style="display:flex;align-items:center;gap:12px;padding:12px 14px">
+      <div style="width:40px;height:40px;border-radius:50%;background:rgba(123,134,242,0.15);
+        display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0">🔖</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:14px;color:var(--t1);line-height:1.4">
+          A <strong>${n.sport}</strong> coach from <strong>${n.school}, ${n.state}</strong> saved your profile.
+        </div>
+        <div style="font-size:11px;color:var(--t3);margin-top:3px">${n.time}</div>
+      </div>
+    </div>`).join('');
+
   el.innerHTML = `${sbar()}${navBar('Activity')}
     <div class="content" style="padding:16px;display:flex;flex-direction:column;gap:14px">
+
+      <!-- Recent Interest -->
+      <div>
+        <div style="font-size:16px;font-weight:700;margin-bottom:10px">Recent Interest</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          ${notifCards}
+        </div>
+      </div>
+
+      <!-- Summary stats -->
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-        <div class="card" style="text-align:center"><div style="font-size:14px;margin-bottom:4px">⭐</div>
+        <div class="card" style="text-align:center">
           <div style="font-size:28px;font-weight:800;color:var(--accent)">${state.savedAthletes.length + 14}</div>
-          <div style="font-size:11px;color:var(--t3)">Interested Scouts</div><div style="font-size:10px;color:var(--t3)">Last 8 weeks</div></div>
-        <div class="card" style="text-align:center"><div style="font-size:14px;margin-bottom:4px">👁</div>
+          <div style="font-size:11px;color:var(--t3)">Saves</div><div style="font-size:10px;color:var(--t3)">Last 8 weeks</div></div>
+        <div class="card" style="text-align:center">
           <div style="font-size:28px;font-weight:800;color:var(--accent)">87</div>
           <div style="font-size:11px;color:var(--t3)">Profile Views</div><div style="font-size:10px;color:var(--t3)">Last 8 weeks</div></div>
       </div>
+
+      <!-- Chart -->
       <div class="card">
-        <div style="font-size:14px;font-weight:600;margin-bottom:12px">Weekly Interested Scouts</div>
+        <div style="font-size:14px;font-weight:600;margin-bottom:12px">Weekly Saves</div>
         <div class="chart">
           ${[30,50,40,65,85].map((h,i)=>`<div class="bar-col"><div class="bar" style="height:${h}%"></div><div class="bar-lbl">${['Apr 28','May 5','May 12','May 19','May 26'][i]}</div></div>`).join('')}
         </div>
       </div>
+
+      <!-- Privacy note -->
       <div style="display:flex;gap:10px;background:var(--surface);border-radius:var(--r-md);padding:12px 14px;border:1px solid var(--border)">
-        <span style="font-size:18px">🔒</span>
-        <span style="font-size:12px;color:var(--t3);line-height:1.4">Scout identities are always private. You only see aggregate counts.</span>
+        <span style="font-size:12px;color:var(--t3);line-height:1.4">🔒 Coach names are kept private. You see school and sport only.</span>
       </div>
+
     </div>
     ${tabBar(ATHLETE_TABS, 'Activity')}`;
   return el;
@@ -991,30 +1621,279 @@ function renderAthleteActivity() {
 
 function renderAthleteSettings() {
   const el = document.createElement('div');
+  const priorityRow = state.isPriority
+    ? `<div class="list-item">
+        <div class="list-icon" style="background:rgba(123,134,242,.2)">⚡</div>
+        <div style="flex:1">
+          <div style="font-size:15px;color:var(--t1)">Priority Plan</div>
+          <div style="font-size:11px;color:var(--accent);margin-top:1px">$4.99/month · Active — You appear first in feed</div>
+        </div>
+        <span style="font-size:13px;color:var(--accent)">✓</span>
+      </div>`
+    : `<div class="list-item" onclick="showPriorityUpgrade()" style="cursor:pointer">
+        <div class="list-icon" style="background:rgba(123,134,242,.12)">⚡</div>
+        <div style="flex:1">
+          <div style="font-size:15px;color:var(--t1)">Priority Plan</div>
+          <div style="font-size:11px;color:var(--t3);margin-top:1px">Add $4.99/month · Appear first in every scout's feed</div>
+        </div>
+        <span style="font-size:13px;font-weight:700;color:var(--accent)">Upgrade</span>
+      </div>`;
+
   el.innerHTML = `${sbar()}${navBar('Settings')}
     <div class="content">
-      <div style="padding:14px 16px;font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1px">Account</div>
-      <div class="list-item"><div class="list-icon" style="background:rgba(123,134,242,.12)">👤</div><span class="list-label">Edit Profile</span><span class="list-chevron">›</span></div>
-      <div class="list-item"><div class="list-icon" style="background:rgba(61,214,138,.12)">💳</div><span class="list-label">Subscription</span><span style="font-size:12px;color:var(--ok);margin-right:6px">Active · $4.99/mo</span><span class="list-chevron">›</span></div>
-      <div class="list-item"><div class="list-icon" style="background:rgba(123,134,242,.12)">🎥</div><span class="list-label">Manage Videos</span><span class="list-chevron">›</span></div>
-      <div style="padding:14px 16px;font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-top:4px">Privacy</div>
-      <div class="list-item"><div class="list-icon" style="background:rgba(242,176,69,.12)">🔒</div><span class="list-label">Profile Visibility</span><span style="font-size:12px;color:var(--ok);margin-right:6px">Published</span><span class="list-chevron">›</span></div>
-      <div class="list-item"><div class="list-icon" style="background:rgba(123,134,242,.12)">📞</div><span class="list-label">Contact Info</span><span class="list-chevron">›</span></div>
-      <div style="padding:14px 16px;font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-top:4px">App</div>
-      <div class="list-item"><div class="list-icon" style="background:rgba(123,134,242,.12)">🔔</div><span class="list-label">Notifications</span><span class="list-chevron">›</span></div>
+      <div style="padding:14px 16px;font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1px">Profile</div>
+      <div class="list-item" onclick="startEditProfile()"><div class="list-icon" style="background:rgba(123,134,242,.12)">👤</div><span class="list-label">Edit Profile</span><span class="list-chevron">›</span></div>
+      <div class="list-item" onclick="go('athlete-home')"><div class="list-icon" style="background:rgba(123,134,242,.12)">🎥</div><span class="list-label">Manage Videos</span><span class="list-chevron">›</span></div>
+
+      <div style="padding:14px 16px;font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-top:4px">Subscription</div>
+      ${priorityRow}
+
+      <div style="padding:14px 16px;font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-top:4px">Account</div>
+      <div class="list-item" onclick="showToast('Notifications enabled — you\\'ll get alerts when scouts save you')"><div class="list-icon" style="background:rgba(123,134,242,.12)">🔔</div><span class="list-label">Notifications</span><span style="font-size:12px;color:var(--ok);margin-right:6px">On</span><span class="list-chevron">›</span></div>
+
+      <div style="padding:14px 16px;font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-top:4px">Legal</div>
+      <div class="list-item" onclick="showToast('Opening Privacy Policy...')"><div class="list-icon" style="background:rgba(123,134,242,.12)">🛡</div><span class="list-label">Privacy Policy</span><span class="list-chevron">↗</span></div>
+      <div class="list-item" onclick="showToast('Opening Terms of Service...')"><div class="list-icon" style="background:rgba(123,134,242,.12)">📄</div><span class="list-label">Terms of Service</span><span class="list-chevron">↗</span></div>
+
+      <div style="padding:14px 16px;font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-top:4px">Account Actions</div>
       <div class="list-item" onclick="go('welcome')"><div class="list-icon" style="background:rgba(255,107,111,.12)">🚪</div><span class="list-label" style="color:var(--err)">Sign Out</span></div>
+      <div class="list-item" onclick="confirmDeleteAccount()" style="cursor:pointer"><div class="list-icon" style="background:rgba(255,107,111,.12)">🗑</div><span class="list-label" style="color:var(--err)">Delete Account</span></div>
+      <div style="font-size:11px;color:var(--t3);padding:8px 16px 16px">Deleting your account is permanent and cannot be undone.</div>
     </div>
     ${tabBar(ATHLETE_TABS, 'Settings')}`;
   return el;
 }
 
+function previewPriorityUpsell() {
+  showPriorityUpsell();
+}
+
+function showPriorityUpsell() {
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:absolute;inset:0;background:rgba(0,0,0,0.65);z-index:9100;display:flex;align-items:flex-end;border-radius:46px;overflow:hidden';
+
+  const sheet = document.createElement('div');
+  sheet.style.cssText = 'background:var(--bg);border-radius:24px 24px 0 0;width:100%;padding:0 0 40px';
+
+  sheet.innerHTML = `
+    <div style="display:flex;justify-content:center;padding:14px"><div style="width:40px;height:5px;background:var(--border2);border-radius:3px"></div></div>
+    <div style="padding:0 24px">
+      <div style="text-align:center;padding:12px 0 20px">
+        <div style="font-size:48px;margin-bottom:10px">🎉</div>
+        <div style="font-size:22px;font-weight:900;letter-spacing:-0.5px">Your highlight is live!</div>
+        <div style="font-size:14px;color:var(--t3);margin-top:8px;line-height:1.5">Scouts can now find your profile.<br>Want to <strong style="color:var(--accent)">move to the front</strong> of every scout's feed?</div>
+      </div>
+
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);padding:14px 16px;margin-bottom:20px">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+          <span style="font-size:22px">⚡</span>
+          <div>
+            <div style="font-size:15px;font-weight:700">Priority Plan</div>
+            <div style="font-size:12px;color:var(--t3)">$4.99/month · Cancel anytime</div>
+          </div>
+          <div style="margin-left:auto;font-size:20px;font-weight:900;color:var(--accent)">$4.99</div>
+        </div>
+        ${[
+          '⬆️  Shown first in every scout\'s feed',
+          '👀  More scout views, more opportunities',
+        ].map(t=>`<div style="font-size:13px;color:var(--t2);padding:5px 0;border-top:1px solid var(--border)">${t}</div>`).join('')}
+      </div>
+
+      <button class="btn btn-primary" onclick="purchasePriorityUpsell(this)" style="margin-bottom:10px">⚡ Get Priority — $4.99/mo</button>
+      <button class="btn btn-secondary" onclick="this.closest('[style*=z-index:9100]').remove()">Maybe Later</button>
+    </div>`;
+
+  overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+  overlay.appendChild(sheet);
+  document.getElementById('phone').appendChild(overlay);
+}
+
+function purchasePriorityUpsell(btn) {
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Processing...';
+  setTimeout(() => {
+    state.isPriority = true;
+    document.querySelector('[style*=z-index:9100]')?.remove();
+    showToast('⚡ Priority activated! You now appear first in the feed.');
+    render();
+  }, 1800);
+}
+
+function confirmDeleteAccount() {
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:absolute;inset:0;background:rgba(0,0,0,0.7);z-index:9600;display:flex;align-items:center;justify-content:center;border-radius:46px;overflow:hidden';
+  overlay.innerHTML = `
+    <div style="background:var(--bg);border-radius:16px;padding:24px;margin:20px;width:100%">
+      <div style="font-size:18px;font-weight:800;margin-bottom:8px;color:var(--err)">Delete Account?</div>
+      <div style="font-size:13px;color:var(--t2);margin-bottom:20px;line-height:1.5">This permanently deletes your profile, videos, and all data. This <strong>cannot be undone</strong>.</div>
+      <button class="btn" style="background:var(--err);color:#fff;margin-bottom:8px" onclick="deleteAccountConfirmed()">Yes, Delete My Account</button>
+      <button class="btn btn-ghost" onclick="this.closest('[style*=z-index:9600]').remove()">Cancel</button>
+    </div>`;
+  document.getElementById('phone').appendChild(overlay);
+}
+
+function deleteAccountConfirmed() {
+  showToast('Account deleted. Goodbye!', 'var(--err)');
+  setTimeout(() => {
+    document.querySelector('[style*=z-index:9600]')?.remove();
+    state.realProfile = null;
+    state.realVideos = [];
+    state.isPriority = false;
+    go('welcome');
+  }, 1200);
+}
+
+function showReportSheet(athleteName) {
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:absolute;inset:0;background:rgba(0,0,0,0.65);z-index:9500;display:flex;align-items:flex-end;border-radius:46px;overflow:hidden';
+
+  const reasons = [
+    'Inappropriate or offensive content',
+    'Fake or misleading profile',
+    'User appears to be under 13',
+    'Harassment or bullying',
+    'Spam or scam',
+    'Other',
+  ];
+
+  overlay.innerHTML = `
+    <div style="background:var(--bg);border-radius:24px 24px 0 0;width:100%;padding:0 0 32px;max-height:85%">
+      <div style="display:flex;justify-content:center;padding:14px"><div style="width:40px;height:5px;background:var(--border2);border-radius:3px"></div></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:0 20px 16px">
+        <div style="font-size:17px;font-weight:800">Report Profile</div>
+        <button style="background:none;border:none;font-size:20px;color:var(--t3);cursor:pointer" onclick="this.closest('[style*=z-index:9500]').remove()">✕</button>
+      </div>
+      <div style="padding:0 20px;font-size:14px;color:var(--t2);margin-bottom:12px">Why are you reporting <strong>${athleteName}</strong>?</div>
+      <div style="overflow-y:auto;padding:0 16px;display:flex;flex-direction:column;gap:8px">
+        ${reasons.map(r => `
+          <button class="btn btn-ghost" style="text-align:left;justify-content:flex-start;font-size:13px" onclick="submitReport('${r}', this)">
+            ${r}
+          </button>`).join('')}
+      </div>
+    </div>`;
+
+  overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+  document.getElementById('phone').appendChild(overlay);
+}
+
+function submitReport(reason, btn) {
+  btn.style.background = 'var(--accent)';
+  btn.style.color = '#fff';
+  setTimeout(() => {
+    document.querySelector('[style*=z-index:9500]')?.remove();
+    showToast('Report submitted. Thank you for helping keep ScoutSwipe safe.');
+  }, 600);
+}
+
+function showPriorityUpgrade() {
+  const phone = document.querySelector('.phone');
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:absolute;inset:0;background:rgba(0,0,0,0.6);z-index:9000;display:flex;align-items:flex-end;border-radius:46px;overflow:hidden';
+
+  const sheet = document.createElement('div');
+  sheet.style.cssText = 'background:var(--bg);border-radius:24px 24px 0 0;width:100%;padding:0 0 40px;overflow-y:auto;max-height:92%';
+
+  sheet.innerHTML = `
+    <div style="display:flex;justify-content:center;padding:14px"><div style="width:40px;height:5px;background:var(--border2);border-radius:3px"></div></div>
+    <div style="padding:0 24px">
+      <div style="text-align:center;padding:20px 0 24px">
+        <div style="font-size:52px;margin-bottom:12px">⚡</div>
+        <div style="font-size:26px;font-weight:900;letter-spacing:-0.5px">Priority Profile</div>
+        <div style="font-size:14px;color:var(--t3);margin-top:8px;line-height:1.5">Move to the front of the line.<br>Your profile appears before non-priority athletes<br>in every scout's feed.</div>
+      </div>
+
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);padding:16px;display:flex;flex-direction:column;gap:0;margin-bottom:24px">
+        ${[
+          ['⬆️', 'Move to the Front', 'Jump ahead of non-priority athletes in every scout\'s feed.'],
+          ['🔄', 'Cancel Anytime', 'No contracts. Manage in iPhone Settings → Apple ID → Subscriptions.'],
+        ].map(([ icon, title, detail], i, arr) => `
+          <div style="display:flex;align-items:flex-start;gap:14px;padding:12px 0;${i < arr.length-1 ? 'border-bottom:1px solid var(--border)' : ''}">
+            <span style="font-size:20px;width:28px;flex-shrink:0;text-align:center">${icon}</span>
+            <div>
+              <div style="font-size:14px;font-weight:700">${title}</div>
+              <div style="font-size:12px;color:var(--t3);margin-top:3px;line-height:1.4">${detail}</div>
+            </div>
+          </div>`).join('')}
+      </div>
+
+      <div style="text-align:center;margin-bottom:20px">
+        <div style="font-size:44px;font-weight:900;letter-spacing:-1px">$4.99</div>
+        <div style="font-size:14px;color:var(--t3)">per month</div>
+      </div>
+
+      <button class="btn btn-primary" onclick="purchasePriority(this)" style="margin-bottom:12px">Get Priority — $4.99/mo</button>
+      <button class="btn btn-ghost" onclick="this.closest('[style*=fixed]').remove()">Close</button>
+      <div style="font-size:11px;color:var(--t3);text-align:center;margin-top:14px;line-height:1.5">
+        Subscriptions renew automatically. Cancel anytime in<br>iPhone Settings → Apple ID → Subscriptions.
+      </div>
+    </div>`;
+
+  overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+  overlay.appendChild(sheet);
+  phone.appendChild(overlay);
+}
+
+function purchasePriority(btn) {
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Processing...';
+  setTimeout(() => {
+    state.isPriority = true;
+    document.querySelector('[style*=fixed][style*=z-index:9000]')?.remove();
+    showToast('⚡ Priority activated! You now appear first in the feed.');
+    render();
+  }, 1800);
+}
+
+function filteredScoutAthletes() {
+  const f = state.scoutFilters;
+  return SCOUT_ATHLETES.filter(a => {
+    if (f.positions.length && !f.positions.includes(a.pos)) return false;
+    if (f.gradYears.length && !f.gradYears.includes(a.year)) return false;
+    if (f.state && a.state !== f.state) return false;
+    if (f.minHeightIn != null && a.heightIn < f.minHeightIn) return false;
+    if (f.minWeightNum != null && a.weightNum < f.minWeightNum) return false;
+    if (f.maxFortyNum != null && a.fortyNum > f.maxFortyNum) return false;
+    return true;
+  });
+}
+
+function activeFilterChips() {
+  const f = state.scoutFilters;
+  const chips = [];
+  f.positions.forEach(p => chips.push({ label: p, clear: () => { f.positions = f.positions.filter(x=>x!==p); } }));
+  f.gradYears.forEach(y => chips.push({ label: `'${String(y).slice(2)}`, clear: () => { f.gradYears = f.gradYears.filter(x=>x!==y); } }));
+  if (f.state) chips.push({ label: f.state, clear: () => { f.state = null; } });
+  if (f.minHeightIn != null) {
+    const ft = Math.floor(f.minHeightIn/12), inch = f.minHeightIn%12;
+    chips.push({ label: `${ft}'${inch}"+ ht`, clear: () => { f.minHeightIn = null; } });
+  }
+  if (f.minWeightNum != null) chips.push({ label: `${f.minWeightNum}+ lbs`, clear: () => { f.minWeightNum = null; } });
+  if (f.maxFortyNum != null) chips.push({ label: `≤${f.maxFortyNum}s`, clear: () => { f.maxFortyNum = null; } });
+  return chips;
+}
+
 function renderScoutFeed() {
   const el = document.createElement('div');
-  const remaining = SCOUT_ATHLETES.slice(state.scoutCardIdx);
+  const all = filteredScoutAthletes();
+  const remaining = all.slice(state.scoutCardIdx);
+  const chips = activeFilterChips();
+  const hasFilters = chips.length > 0;
+
+  const filterBar = hasFilters ? `
+    <div id="filter-chip-bar" style="display:flex;gap:8px;overflow-x:auto;padding:8px 16px;background:var(--surface2);scrollbar-width:none">
+      ${chips.map((c,i) => `
+        <button onclick="clearFilterChip(${i})" style="display:flex;align-items:center;gap:4px;background:var(--accent);color:#fff;border:none;border-radius:20px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap">
+          ${c.label} <span style="opacity:.8;font-size:10px">✕</span>
+        </button>`).join('')}
+      <button onclick="clearAllFilters()" style="background:none;border:1.5px solid var(--accent);color:var(--accent);border-radius:20px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap">Clear All</button>
+    </div>` : '';
+
   if (remaining.length === 0) {
-    el.innerHTML = `${sbar()}${navBar('Discover')}
+    el.innerHTML = `${sbar()}${navBar('Discover', '', `<button style="background:none;border:none;color:var(--t2);font-size:20px;cursor:pointer;padding:4px 8px" onclick="showFilterSheet()">&#x22EE;&#x22EE;</button>`)}
+      ${filterBar}
       <div class="content" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:32px">
-        <div style="font-size:64px">👥</div>
+        <div style="font-size:48px;color:var(--t3)">&#128101;</div>
+
         <div style="font-size:22px;font-weight:700;text-align:center">You've seen everyone!</div>
         <div style="font-size:14px;color:var(--t3);text-align:center">Adjust filters or check back later.</div>
         <button class="btn btn-secondary" onclick="state.scoutCardIdx=0;go('scout-feed')">Start Over</button>
@@ -1023,10 +1902,11 @@ function renderScoutFeed() {
   }
   const a = remaining[0];
   el.innerHTML = `${sbar()}
-    <div style="position:absolute;top:50px;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:0 16px;height:44px">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px;height:44px;flex-shrink:0;border-bottom:1px solid var(--border)">
       <span style="font-size:17px;font-weight:600">Discover</span>
-      <button style="background:none;border:none;color:var(--t2);font-size:20px;cursor:pointer" onclick="showToast('Filters coming in the real app!')">⚙</button>
+      <button style="background:none;border:none;color:var(--t2);font-size:14px;font-weight:700;cursor:pointer;padding:4px 8px;border:1.5px solid var(--border);border-radius:8px" onclick="showFilterSheet()">Filter</button>
     </div>
+    ${filterBar}
     <div class="card-stack">
       ${remaining[2]?`<div class="swipe-card" style="top:28px;left:24px;right:24px;bottom:92px;transform:scale(0.9);z-index:1;background:var(--surface2)"></div>`:''}
       ${remaining[1]?`<div class="swipe-card" style="top:20px;left:18px;right:18px;bottom:91px;transform:scale(0.95);z-index:2"></div>`:''}
@@ -1036,13 +1916,156 @@ function renderScoutFeed() {
         <div class="swipe-overlay overlay-pass" id="ov-pass">PASS</div>
         <div class="swipe-overlay overlay-like" id="ov-like">INTERESTED</div>
       </div>
-      <div class="action-btns">
-        <div class="action-x" onclick="triggerSwipe('scout','left')">✕</div>
-        <div class="action-check" onclick="triggerSwipe('scout','right')">✓</div>
+      <div class="action-btns" style="flex-direction:column;gap:10px">
+        ${state.lastPassedAthlete ? `
+          <button onclick="undoLastPass()" style="background:var(--surface);border:1px solid var(--border2);color:var(--t2);border-radius:20px;padding:6px 16px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px">
+            ↩ Undo Pass — ${state.lastPassedAthlete.name}
+          </button>` : ''}
+        <div style="display:flex;justify-content:center;align-items:center;gap:36px">
+          <div class="action-x" onclick="triggerSwipe('scout','left')">✕</div>
+          <div class="action-check" onclick="triggerSwipe('scout','right')">✓</div>
+        </div>
+        <div style="display:flex;justify-content:center">
+          <button onclick="showReportSheet('${a.name}')" style="background:none;border:none;color:var(--t3);font-size:12px;cursor:pointer;display:flex;align-items:center;gap:4px;padding:2px 8px">
+            🚩 <span>Report</span>
+          </button>
+        </div>
       </div>
     </div>
     ${tabBar(SCOUT_TABS,'Discover')}`;
   return el;
+}
+
+function undoLastPass() {
+  if (!state.lastPassedAthlete) return;
+  // Step back one card
+  state.scoutCardIdx = Math.max(0, state.scoutCardIdx - 1);
+  state.lastPassedAthlete = null;
+  go('scout-feed');
+}
+
+function clearFilterChip(idx) {
+  const chips = activeFilterChips();
+  if (chips[idx]) { chips[idx].clear(); state.scoutCardIdx = 0; go('scout-feed'); }
+}
+
+function clearAllFilters() {
+  state.scoutFilters = { positions:[], gradYears:[], state:null, minHeightIn:null, minWeightNum:null, maxFortyNum:null, minGPA:null };
+  state.scoutCardIdx = 0;
+  go('scout-feed');
+}
+
+function showFilterSheet() {
+  const f = state.scoutFilters;
+  const positions = ['QB','RB','WR','TE','OL','DL','LB','DB','CB','S','K','P'];
+  const currentYear = new Date().getFullYear();
+  const gradYears = [currentYear, currentYear+1, currentYear+2, currentYear+3, currentYear+4, currentYear+5];
+  const heights = [{label:"5'8\"",in:68},{label:"5'10\"",in:70},{label:"6'0\"",in:72},{label:"6'2\"",in:74},{label:"6'4\"",in:76},{label:"6'6\"",in:78}];
+  const weights = [150, 175, 200, 225, 250, 275];
+  const forties = [4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9];
+  const states = ['AL','AK','AZ','AR','CA','CO','CT','DE','FL','GA','HI','ID','IL','IN','IA','KS','KY','LA','ME','MD','MA','MI','MN','MS','MO','MT','NE','NV','NH','NJ','NM','NY','NC','ND','OH','OK','OR','PA','RI','SC','SD','TN','TX','UT','VT','VA','WA','WV','WI','WY'];
+
+  // Local filter copies
+  const gpas = [2.0, 2.5, 3.0, 3.2, 3.5, 3.8];
+  let lPositions = [...f.positions];
+  let lGradYears = [...f.gradYears];
+  let lState = f.state;
+  let lMinHeight = f.minHeightIn;
+  let lMinWeight = f.minWeightNum;
+  let lMaxForty = f.maxFortyNum;
+  let lMinGPA = f.minGPA;
+
+  const overlay = document.createElement('div');
+  overlay.id = 'filter-sheet-overlay';
+  overlay.style.cssText = 'position:absolute;inset:0;background:rgba(0,0,0,0.5);z-index:9000;display:flex;align-items:flex-end;border-radius:46px;overflow:hidden';
+
+  const sheet = document.createElement('div');
+  sheet.style.cssText = 'background:var(--bg);border-radius:20px 20px 0 0;width:100%;max-height:85vh;overflow-y:auto;padding-bottom:32px';
+
+  function chipBtn(label, isSelected, onclick) {
+    return `<button onclick="${onclick}" style="background:${isSelected?'var(--accent)':'var(--surface2)'};color:${isSelected?'#fff':'var(--t1)'};border:none;border-radius:20px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .2s">${label}</button>`;
+  }
+
+  function render() {
+    sheet.innerHTML = `
+      <div style="display:flex;justify-content:center;padding:12px"><div style="width:40px;height:5px;background:var(--border);border-radius:3px"></div></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:0 16px 12px">
+        <button onclick="resetFilterSheet()" style="background:none;border:none;color:var(--accent);font-size:15px;cursor:pointer">Reset</button>
+        <span style="font-size:17px;font-weight:700">Filter Athletes</span>
+        <button onclick="applyFilterSheet()" style="background:var(--accent);color:#fff;border:none;border-radius:20px;padding:8px 18px;font-size:14px;font-weight:700;cursor:pointer">Apply</button>
+      </div>
+
+      <div style="padding:0 16px 16px">
+        <div style="font-size:13px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px">Position</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          ${positions.map(p => chipBtn(p, lPositions.includes(p), `togglePos('${p}')`)).join('')}
+        </div>
+      </div>
+
+      <div style="padding:0 16px 16px">
+        <div style="font-size:13px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px">Class Year</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          ${gradYears.map(y => chipBtn(String(y), lGradYears.includes(y), `toggleYear(${y})`)).join('')}
+        </div>
+      </div>
+
+      <div style="padding:0 16px 16px">
+        <div style="font-size:13px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px">State</div>
+        <select onchange="lState=this.value||null;renderFilterSheet()" style="background:var(--surface2);color:var(--t1);border:none;border-radius:10px;padding:8px 12px;font-size:14px;width:100%">
+          <option value="">All States</option>
+          ${states.map(s=>`<option value="${s}" ${lState===s?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </div>
+
+      <div style="padding:0 16px 16px">
+        <div style="font-size:13px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px">Min Height</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          ${heights.map(h => chipBtn(h.label, lMinHeight===h.in, `toggleHeight(${h.in})`)).join('')}
+        </div>
+      </div>
+
+      <div style="padding:0 16px 16px">
+        <div style="font-size:13px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px">Min Weight</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          ${weights.map(w => chipBtn(`${w} lbs`, lMinWeight===w, `toggleWeight(${w})`)).join('')}
+        </div>
+      </div>
+
+      <div style="padding:0 16px 16px">
+        <div style="font-size:13px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px">Max 40 Time</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          ${forties.map(t => chipBtn(`${t.toFixed(1)}s`, lMaxForty===t, `toggleForty(${t})`)).join('')}
+        </div>
+      </div>
+
+      <div style="padding:0 16px 16px">
+        <div style="font-size:13px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px">Min GPA</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          ${gpas.map(g => chipBtn(`${g.toFixed(1)}+`, lMinGPA===g, `toggleGPA(${g})`)).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  window.renderFilterSheet = render;
+  window.togglePos = (p) => { lPositions.includes(p) ? lPositions=lPositions.filter(x=>x!==p) : lPositions.push(p); render(); };
+  window.toggleYear = (y) => { lGradYears.includes(y) ? lGradYears=lGradYears.filter(x=>x!==y) : lGradYears.push(y); render(); };
+  window.toggleHeight = (h) => { lMinHeight = lMinHeight===h ? null : h; render(); };
+  window.toggleWeight = (w) => { lMinWeight = lMinWeight===w ? null : w; render(); };
+  window.toggleForty = (t) => { lMaxForty = lMaxForty===t ? null : t; render(); };
+  window.toggleGPA   = (g) => { lMinGPA   = lMinGPA===g   ? null : g; render(); };
+  window.resetFilterSheet = () => { lPositions=[]; lGradYears=[]; lState=null; lMinHeight=null; lMinWeight=null; lMaxForty=null; lMinGPA=null; render(); };
+  window.applyFilterSheet = () => {
+    state.scoutFilters = { positions:lPositions, gradYears:lGradYears, state:lState, minHeightIn:lMinHeight, minWeightNum:lMinWeight, maxFortyNum:lMaxForty, minGPA:lMinGPA };
+    state.scoutCardIdx = 0;
+    overlay.remove();
+    go('scout-feed');
+  };
+
+  overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+  overlay.appendChild(sheet);
+  document.getElementById('phone').appendChild(overlay);
+  render();
 }
 
 function renderScoutSaved() {
@@ -1051,17 +2074,176 @@ function renderScoutSaved() {
     ? `<div style="text-align:center;padding:48px 24px;color:var(--t3)"><div style="font-size:48px;margin-bottom:12px">⭐</div>
         <div style="font-size:18px;font-weight:600;color:var(--t1)">No saved athletes yet</div>
         <div style="font-size:13px;margin-top:6px">Swipe right on athletes you're interested in</div></div>`
-    : state.savedAthletes.map(a=>`
-        <div class="saved-row">
-          <div style="width:46px;height:46px;border-radius:var(--r-lg);background:${a.gradient};display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">${a.emoji}</div>
-          <div style="flex:1"><div style="font-size:15px;font-weight:600">${a.name}</div>
-            <div style="font-size:12px;color:var(--t3);margin-top:2px">${a.pos} · ${a.school} · ${a.state}</div></div>
-          <span class="badge badge-accent">'${String(a.year).slice(2)}</span>
-        </div>`).join('');
+    : (() => {
+        // Sort: priority athletes first
+        const indexed = state.savedAthletes.map((a, i) => ({ a, i }));
+        indexed.sort((x, y) => (state.priorityAthletes.has(y.i) ? 1 : 0) - (state.priorityAthletes.has(x.i) ? 1 : 0));
+        return indexed.map(({ a, i }) => {
+          const isPriority = state.priorityAthletes.has(i);
+          return `
+          <div style="border-bottom:1px solid var(--border);display:flex;align-items:center${isPriority ? ';background:rgba(242,176,69,0.04)' : ''}">
+            <div class="saved-row" onclick="showAthleteDetail(${i})" style="cursor:pointer;transition:background 0.15s;flex:1;min-width:0" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background=''">
+              <div style="width:46px;height:46px;border-radius:var(--r-lg);background:${a.gradient};display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;position:relative">
+                ${isPriority ? `<div style="position:absolute;top:-4px;right:-4px;width:14px;height:14px;background:#F2B045;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px">★</div>` : ''}
+                ${a.emoji}
+              </div>
+              <div style="flex:1;min-width:0">
+                <div style="font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${isPriority ? `<span style="color:#F2B045;font-size:11px;margin-right:4px">TOP</span>` : ''}${a.name}</div>
+                <div style="font-size:12px;color:var(--t3);margin-top:2px">${a.pos} · ${a.school} · ${a.city ? a.city+', ' : ''}${a.state}</div>
+                ${state.athleteNotes[i] ? `<div style="font-size:11px;color:var(--accent);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Note: ${state.athleteNotes[i]}</div>` : ''}
+              </div>
+              <span class="badge badge-accent" style="flex-shrink:0">'${String(a.year).slice(2)}</span>
+            </div>
+            <button onclick="togglePriorityAthlete(${i})" style="background:none;border:none;padding:0 8px;color:${isPriority ? '#F2B045' : 'var(--t3)'};font-size:20px;cursor:pointer;flex-shrink:0;line-height:1" title="${isPriority ? 'Remove from top priority' : 'Mark as top priority'}">★</button>
+            <button onclick="showNoteSheet(${i})" style="background:none;border:none;padding:0 10px 0 4px;color:${state.athleteNotes[i] ? 'var(--accent)' : 'var(--t3)'};font-size:17px;cursor:pointer;flex-shrink:0" title="Add note">✏</button>
+          </div>`;
+        }).join('');
+      })();
   el.innerHTML = `${sbar()}${navBar(`Saved (${state.savedAthletes.length})`)}
     <div class="content">${rows}</div>
     ${tabBar(SCOUT_TABS,'Saved')}`;
   return el;
+}
+
+function showNoteSheet(idx) {
+  const a = state.savedAthletes[idx];
+  if (!a) return;
+  const phone = document.getElementById('phone');
+  const existing = document.getElementById('note-sheet-overlay');
+  if (existing) existing.remove();
+
+  const overlay = document.createElement('div');
+  overlay.id = 'note-sheet-overlay';
+  overlay.style.cssText = 'position:absolute;inset:0;background:rgba(0,0,0,0.5);z-index:9500;display:flex;align-items:flex-end;border-radius:46px;overflow:hidden';
+
+  const sheet = document.createElement('div');
+  sheet.style.cssText = 'background:var(--bg);border-radius:24px 24px 0 0;width:100%;padding:0 0 32px';
+
+  const currentNote = state.athleteNotes[idx] || '';
+  sheet.innerHTML = `
+    <div style="display:flex;justify-content:center;padding:12px"><div style="width:40px;height:5px;background:var(--border);border-radius:3px"></div></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:0 16px 14px;border-bottom:1px solid var(--border)">
+      <button onclick="document.getElementById('note-sheet-overlay').remove()" style="background:none;border:none;color:var(--accent);font-size:15px;cursor:pointer">Cancel</button>
+      <div style="text-align:center">
+        <div style="font-size:16px;font-weight:700">${a.name}</div>
+        <div style="font-size:12px;color:var(--t3)">${a.pos} · ${a.school}</div>
+      </div>
+      <button onclick="saveNote(${idx})" style="background:var(--accent);color:#0B0B10;border:none;border-radius:20px;padding:6px 16px;font-size:14px;font-weight:700;cursor:pointer">Save</button>
+    </div>
+    <div style="padding:16px">
+      <div style="font-size:12px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px">Private Note</div>
+      <textarea id="note-input" placeholder="e.g. Great hands, needs to see spring film..." style="width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-md);color:var(--t1);font-size:15px;padding:12px;height:120px;resize:none;outline:none;font-family:inherit;-webkit-user-select:text;user-select:text">${currentNote}</textarea>
+      <div style="font-size:11px;color:var(--t3);margin-top:8px">Only visible to you — never shared with the athlete.</div>
+    </div>`;
+
+  window.saveNote = (i) => {
+    const val = document.getElementById('note-input')?.value.trim() || '';
+    if (val) state.athleteNotes[i] = val;
+    else delete state.athleteNotes[i];
+    overlay.remove();
+    showToast(val ? '📝 Note saved' : 'Note removed');
+    go('scout-saved');
+  };
+
+  overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+  overlay.appendChild(sheet);
+  phone.appendChild(overlay);
+  requestAnimationFrame(() => document.getElementById('note-input')?.focus());
+}
+
+function togglePriorityAthlete(idx) {
+  if (state.priorityAthletes.has(idx)) {
+    state.priorityAthletes.delete(idx);
+    showToast('Removed from top priority');
+  } else {
+    state.priorityAthletes.add(idx);
+    showToast('Marked as top priority');
+  }
+  go('scout-saved');
+}
+
+function showAthleteDetail(idx) {
+  const a = state.savedAthletes[idx];
+  if (!a) return;
+
+  const overlay = document.createElement('div');
+  overlay.id = 'athlete-detail-overlay';
+  overlay.style.cssText = 'position:absolute;inset:0;background:var(--bg);z-index:9500;display:flex;flex-direction:column;overflow:hidden;border-radius:46px';
+
+  const playbackId = state.demoPlaybackId || null;
+
+  overlay.innerHTML = `
+    <div style="height:50px;flex-shrink:0;display:flex;align-items:flex-end;justify-content:space-between;padding:0 20px 6px;font-size:12px;font-weight:600;">
+      <span>9:41</span><div style="display:flex;gap:5px;align-items:center"><span>▲▲▲</span><span>🔋</span></div>
+    </div>
+    <div style="height:44px;flex-shrink:0;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid var(--border)">
+      <button onclick="document.getElementById('athlete-detail-overlay').remove();go('scout-saved')" style="background:none;border:none;color:var(--accent);font-size:15px;font-weight:500;cursor:pointer;padding:4px 0">‹ Saved</button>
+      <span style="font-size:17px;font-weight:600;position:absolute;left:50%;transform:translateX(-50%)">${a.name.split(' ')[0]}'s Profile</span>
+      <button onclick="showReportSheet('${a.name}')" style="background:none;border:none;color:var(--t3);font-size:18px;cursor:pointer;padding:4px">🚩</button>
+    </div>
+    <div style="flex:1;overflow-y:auto">
+      ${cardVideoSection(playbackId, a.gradient, a.emoji, a.name, a.pos, a.sport || 'Football', a.year, '52%')}
+      <div style="padding:16px;display:flex;flex-direction:column;gap:14px">
+
+        <!-- Name + position -->
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div style="font-size:22px;font-weight:800">${a.name}</div>
+            <div style="font-size:14px;color:var(--t3)">${a.pos} · ${a.school} · ${a.state}</div>
+          </div>
+          <span class="badge badge-accent" style="font-size:13px">'${String(a.year).slice(2)}</span>
+        </div>
+
+        ${badgeHTML(a.saveCount||0) ? `<div>${badgeHTML(a.saveCount||0)}</div>` : ''}
+
+        <!-- Physical -->
+        ${(a.height || a.weight) ? `
+        <div style="display:flex;gap:8px">
+          ${a.height ? `<span class="chip">📏 ${a.height}</span>` : ''}
+          ${a.weight ? `<span class="chip">⚖️ ${a.weight}</span>` : ''}
+        </div>` : ''}
+
+        <!-- Stats -->
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px">Stats</div>
+          <div class="stat-chips">${(a.stats||[]).map(s=>`<span class="chip">${s}</span>`).join('')}</div>
+        </div>
+
+        <!-- Bio -->
+        ${a.bio ? `
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">Bio</div>
+          <p style="font-size:14px;color:var(--t2);line-height:1.6">${a.bio}</p>
+        </div>` : ''}
+
+        <!-- Contact -->
+        ${a.contact && Object.keys(a.contact).length ? `
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px">Contact</div>
+          ${Object.entries(a.contact).map(([k,v])=>{
+            const icons={hudl:'🎬',instagram:'📷',twitter:'🐦',tiktok:'🎵',email:'✉️'};
+            const labels={hudl:'Hudl',instagram:'Instagram',twitter:'X / Twitter',tiktok:'TikTok',email:'Email'};
+            const isLink = k==='hudl' || v.startsWith('http');
+            return `<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)">
+              <span style="font-size:16px;width:24px">${icons[k]||'📌'}</span>
+              <span style="font-size:13px;color:var(--t3);width:80px">${labels[k]||k}</span>
+              ${isLink
+                ? `<a href="${v}" target="_blank" style="font-size:13px;color:var(--accent);text-decoration:none">View Profile ↗</a>`
+                : `<span style="font-size:13px;color:var(--t1)">${v}</span>`}
+            </div>`;
+          }).join('')}
+        </div>` : ''}
+
+        <!-- Watch full video -->
+        ${playbackId ? `
+        <button class="btn btn-ghost" onclick="openFullVideo(event)" style="margin-top:4px">▶ Watch Full Highlight</button>` : ''}
+
+        <div style="height:16px"></div>
+      </div>
+    </div>`;
+
+  document.getElementById('phone').appendChild(overlay);
+  initVideoPlayers();
 }
 
 function renderScoutSettings() {
@@ -1069,12 +2251,20 @@ function renderScoutSettings() {
   el.innerHTML = `${sbar()}${navBar('Settings')}
     <div class="content">
       <div style="padding:14px 16px;font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1px">Account</div>
-      <div class="list-item"><div class="list-icon" style="background:rgba(123,134,242,.12)">🔭</div><span class="list-label">Scout Profile</span><span class="list-chevron">›</span></div>
-      <div class="list-item"><div class="list-icon" style="background:rgba(61,214,138,.12)">✅</div><span class="list-label">Account Status</span><span style="font-size:12px;color:var(--ok);margin-right:6px">Active</span><span class="list-chevron">›</span></div>
+      <div class="list-item" onclick="go('scout-signup')"><div class="list-icon" style="background:rgba(123,134,242,.12)">🔭</div><span class="list-label">Scout Profile</span><span class="list-chevron">›</span></div>
+      <div class="list-item" onclick="showToast('Account is active')"><div class="list-icon" style="background:rgba(61,214,138,.12)">✅</div><span class="list-label">Account Status</span><span style="font-size:12px;color:var(--ok);margin-right:6px">Active</span><span class="list-chevron">›</span></div>
       <div style="padding:14px 16px;font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-top:4px">Feed</div>
-      <div class="list-item"><div class="list-icon" style="background:rgba(123,134,242,.12)">⚙</div><span class="list-label">Default Filters</span><span class="list-chevron">›</span></div>
-      <div class="list-item"><div class="list-icon" style="background:rgba(123,134,242,.12)">🔔</div><span class="list-label">Notifications</span><span class="list-chevron">›</span></div>
+      <div class="list-item" onclick="go('scout-feed')"><div class="list-icon" style="background:rgba(123,134,242,.12)">⚙</div><span class="list-label">Default Filters</span><span class="list-chevron">›</span></div>
+      <div class="list-item" onclick="showToast('Notifications coming soon')"><div class="list-icon" style="background:rgba(123,134,242,.12)">🔔</div><span class="list-label">Notifications</span><span class="list-chevron">›</span></div>
+
+      <div style="padding:14px 16px;font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-top:4px">Legal</div>
+      <div class="list-item" onclick="showToast('Opening Privacy Policy...')"><div class="list-icon" style="background:rgba(123,134,242,.12)">🛡</div><span class="list-label">Privacy Policy</span><span class="list-chevron">↗</span></div>
+      <div class="list-item" onclick="showToast('Opening Terms of Service...')"><div class="list-icon" style="background:rgba(123,134,242,.12)">📄</div><span class="list-label">Terms of Service</span><span class="list-chevron">↗</span></div>
+
+      <div style="padding:14px 16px;font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-top:4px">Account Actions</div>
       <div class="list-item" onclick="go('welcome')"><div class="list-icon" style="background:rgba(255,107,111,.12)">🚪</div><span class="list-label" style="color:var(--err)">Sign Out</span></div>
+      <div class="list-item" onclick="confirmDeleteAccount()" style="cursor:pointer"><div class="list-icon" style="background:rgba(255,107,111,.12)">🗑</div><span class="list-label" style="color:var(--err)">Delete Account</span></div>
+      <div style="font-size:11px;color:var(--t3);padding:8px 16px 16px">Deleting your account is permanent and cannot be undone.</div>
     </div>
     ${tabBar(SCOUT_TABS,'Settings')}`;
   return el;
@@ -1160,18 +2350,23 @@ async function moveVideo(i, dir) {
   // Update demo playback to always follow the first video
   state.demoPlaybackId = state.realVideos[0].mux_playback_id;
   localStorage.setItem('ss_demo_playback', state.demoPlaybackId);
+  // Always persist order to localStorage so it survives logout/reload
+  const orderedIds = state.realVideos.map(v => v.id);
+  localStorage.setItem('ss_video_order', JSON.stringify(orderedIds));
+
   // Save to DB
   if (sb && state.session) {
     try {
-      // Save all videos with their new sort_order positions
       for (let idx = 0; idx < state.realVideos.length; idx++) {
         await sb.from('highlight_videos')
           .update({ sort_order: idx + 1 })
           .eq('id', state.realVideos[idx].id);
       }
-    } catch(e) { showToast('Save failed', 'var(--err)'); }
+      showToast('Order saved');
+    } catch(e) { showToast('Saved locally — will sync on next login', 'var(--warn)'); }
+  } else {
+    showToast('Order saved locally');
   }
-  showToast('Order saved · demo cards updated');
   render();
   // Re-enable reorder mode after render
   setTimeout(() => { if(reorderMode) toggleReorder(); toggleReorder(); }, 50);
@@ -1193,6 +2388,29 @@ function updatePreviewTime(i, seconds, playbackId) {
   const thumbUrl = `https://image.mux.com/${playbackId}/thumbnail.jpg?time=${Math.max(s,1)}&width=200`;
   const img = document.querySelector(`#preview-picker-${i}`).closest('div').querySelector('img');
   if (img) img.src = thumbUrl;
+}
+
+async function deleteVideo(videoId, idx) {
+  if (!confirm('Delete this video? This cannot be undone.\n\nTo replace it, delete and upload a new one.')) return;
+  // Remove from local state immediately
+  state.realVideos.splice(idx, 1);
+  localStorage.setItem('ss_video_order', JSON.stringify(state.realVideos.map(v => v.id)));
+  // Update demo playback ID
+  state.demoPlaybackId = state.realVideos[0]?.mux_playback_id || null;
+  if (state.demoPlaybackId) localStorage.setItem('ss_demo_playback', state.demoPlaybackId);
+  else localStorage.removeItem('ss_demo_playback');
+  // Delete from DB
+  if (sb && state.session) {
+    try {
+      await sb.from('highlight_videos').delete().eq('id', videoId);
+      showToast('Video deleted');
+    } catch(e) {
+      showToast('Delete failed — removed locally only', 'var(--err)');
+    }
+  } else {
+    showToast('Video removed (demo mode)');
+  }
+  render();
 }
 
 async function savePreviewStart(i, seconds, videoId) {

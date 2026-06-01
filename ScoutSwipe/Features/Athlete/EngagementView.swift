@@ -22,6 +22,16 @@ struct EngagementView: View {
             } else {
                 ScrollView {
                     VStack(spacing: theme.spacing.xl) {
+                        // Badge status
+                        if let badge = athleteService.profile?.badge {
+                            badgeCard(badge: badge)
+                        }
+
+                        // Recent interest notifications
+                        if !engagementService.notifications.isEmpty {
+                            recentInterestSection
+                        }
+
                         // Summary cards
                         summaryCards
 
@@ -29,7 +39,7 @@ struct EngagementView: View {
                         ParadoxSegmentedControl(
                             selection: $selectedSignal,
                             segments: [
-                                .init(tag: .swipeRight, label: "Interested"),
+                                .init(tag: .swipeRight, label: "Saves"),
                                 .init(tag: .profileView, label: "Views"),
                             ]
                         )
@@ -54,12 +64,71 @@ struct EngagementView: View {
 
     // MARK: - Sub Views
 
+    private func badgeCard(badge: AthleteBadge) -> some View {
+        ParadoxCard {
+            HStack(spacing: theme.spacing.md) {
+                Image(systemName: "rosette")
+                    .font(.title2)
+                    .foregroundStyle(theme.color.accent.primary)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(badge.name)
+                        .paradoxText(theme.typography.headline)
+                        .foregroundStyle(theme.color.text.primary)
+                    Text("Level \(badge.level) · Keep getting saves to level up")
+                        .paradoxText(theme.typography.caption)
+                        .foregroundStyle(theme.color.text.tertiary)
+                }
+                Spacer()
+            }
+        }
+        .padding(.horizontal, theme.spacing.xl)
+    }
+
+    private var recentInterestSection: some View {
+        VStack(alignment: .leading, spacing: theme.spacing.md) {
+            Text("Recent Interest")
+                .paradoxText(theme.typography.headline)
+                .foregroundStyle(theme.color.text.primary)
+                .padding(.horizontal, theme.spacing.xl)
+
+            VStack(spacing: theme.spacing.sm) {
+                ForEach(engagementService.notifications.prefix(10)) { notification in
+                    ParadoxCard {
+                        HStack(spacing: theme.spacing.md) {
+                            ZStack {
+                                Circle()
+                                    .fill(theme.color.accent.primary.opacity(0.15))
+                                    .frame(width: 40, height: 40)
+                                Image(systemName: "bookmark.fill")
+                                    .foregroundStyle(theme.color.accent.primary)
+                                    .font(.system(size: 16))
+                            }
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(notification.displayMessage)
+                                    .paradoxText(theme.typography.body)
+                                    .foregroundStyle(theme.color.text.primary)
+                                Text(notification.timeAgoDisplay)
+                                    .paradoxText(theme.typography.caption)
+                                    .foregroundStyle(theme.color.text.tertiary)
+                            }
+
+                            Spacer()
+                        }
+                    }
+                    .paradoxCardPadding(.cozy)
+                    .padding(.horizontal, theme.spacing.xl)
+                }
+            }
+        }
+    }
+
     private var summaryCards: some View {
         HStack(spacing: theme.spacing.md) {
             statCard(
-                label: "Interested Coaches",
+                label: "Saves",
                 value: engagementService.totalSwipeRights,
-                icon: "star.fill",
+                icon: "bookmark.fill",
                 color: theme.color.accent.primary
             )
             statCard(
@@ -95,7 +164,7 @@ struct EngagementView: View {
 
     private var chartSection: some View {
         VStack(alignment: .leading, spacing: theme.spacing.md) {
-            Text(selectedSignal == .swipeRight ? "Weekly Interested Coaches" : "Weekly Profile Views")
+            Text(selectedSignal == .swipeRight ? "Weekly Saves" : "Weekly Profile Views")
                 .paradoxText(theme.typography.headline)
                 .foregroundStyle(theme.color.text.primary)
                 .padding(.horizontal, theme.spacing.xl)
@@ -143,7 +212,7 @@ struct EngagementView: View {
                 Text("No activity yet")
                     .paradoxText(theme.typography.body)
                     .foregroundStyle(theme.color.text.secondary)
-                Text("Publish your profile to start appearing in coach feeds.")
+                Text("Publish your profile to start appearing in the discovery feed.")
                     .paradoxText(theme.typography.bodySmall)
                     .foregroundStyle(theme.color.text.tertiary)
                     .multilineTextAlignment(.center)
@@ -157,7 +226,7 @@ struct EngagementView: View {
         HStack(spacing: theme.spacing.sm) {
             Image(systemName: "lock.shield")
                 .foregroundStyle(theme.color.text.tertiary)
-            Text("Coach identities are always kept private. You only see aggregate counts.")
+            Text("Coach names are kept private. You see school and sport only.")
                 .paradoxText(theme.typography.caption)
                 .foregroundStyle(theme.color.text.tertiary)
         }

@@ -9,22 +9,24 @@ struct FilterSheet: View {
     let onApply: () -> Void
 
     // Local state — committed on Apply
-    @State private var localSport: String?
     @State private var localPositions: [String] = []
     @State private var localGradYears: [Int] = []
     @State private var localState: String?
-
-    private var selectedSport: Sport? {
-        guard let s = localSport else { return nil }
-        return Sport(rawValue: s)
-    }
-
-    private var availablePositions: [String] {
-        selectedSport?.positions ?? []
-    }
+    @State private var localMinHeight: Int?
+    @State private var localMinWeight: Int?
+    @State private var localMaxForty: Double?
+    @State private var localMinGPA: Double?
 
     private var currentYear: Int { Calendar.current.component(.year, from: Date()) }
     private var gradYearOptions: [Int] { Array(currentYear...(currentYear + 5)) }
+
+    private let heightOptions: [(label: String, inches: Int)] = [
+        ("5'8\"", 68), ("5'10\"", 70), ("6'0\"", 72),
+        ("6'2\"", 74), ("6'4\"", 76), ("6'6\"", 78)
+    ]
+    private let weightOptions: [Int] = [150, 175, 200, 225, 250, 275]
+    private let fortyOptions: [Double] = [4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9]
+    private let gpaOptions: [Double] = [2.0, 2.5, 3.0, 3.2, 3.5, 3.8]
 
     var body: some View {
         VStack(spacing: 0) {
@@ -46,17 +48,18 @@ struct FilterSheet: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: theme.spacing.xl) {
-                    // Sport
-                    filterSection("Sport") {
+
+                    // Position
+                    filterSection("Position") {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: theme.spacing.sm) {
-                                ForEach(Sport.allCases, id: \.self) { sport in
-                                    chipToggle(
-                                        label: sport.displayName,
-                                        isSelected: localSport == sport.rawValue
-                                    ) {
-                                        localSport = localSport == sport.rawValue ? nil : sport.rawValue
-                                        localPositions = [] // reset positions when sport changes
+                                ForEach(footballPositions, id: \.self) { pos in
+                                    chipToggle(label: pos, isSelected: localPositions.contains(pos)) {
+                                        if localPositions.contains(pos) {
+                                            localPositions.removeAll { $0 == pos }
+                                        } else {
+                                            localPositions.append(pos)
+                                        }
                                     }
                                 }
                             }
@@ -64,46 +67,22 @@ struct FilterSheet: View {
                         }
                     }
 
-                    // Positions (only if sport selected)
-                    if !availablePositions.isEmpty {
-                        filterSection("Positions") {
-                            ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: theme.spacing.sm) {
-                                    ForEach(availablePositions, id: \.self) { pos in
-                                        chipToggle(
-                                            label: pos,
-                                            isSelected: localPositions.contains(pos)
-                                        ) {
-                                            if localPositions.contains(pos) {
-                                                localPositions.removeAll { $0 == pos }
-                                            } else {
-                                                localPositions.append(pos)
-                                            }
+                    // Class Year
+                    filterSection("Class Year") {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: theme.spacing.sm) {
+                                ForEach(gradYearOptions, id: \.self) { year in
+                                    chipToggle(label: "\(year)", isSelected: localGradYears.contains(year)) {
+                                        if localGradYears.contains(year) {
+                                            localGradYears.removeAll { $0 == year }
+                                        } else {
+                                            localGradYears.append(year)
                                         }
                                     }
                                 }
-                                .padding(.horizontal, theme.spacing.xl)
                             }
+                            .padding(.horizontal, theme.spacing.xl)
                         }
-                    }
-
-                    // Graduation Years
-                    filterSection("Class Year") {
-                        HStack(spacing: theme.spacing.sm) {
-                            ForEach(gradYearOptions, id: \.self) { year in
-                                chipToggle(
-                                    label: "\(year)",
-                                    isSelected: localGradYears.contains(year)
-                                ) {
-                                    if localGradYears.contains(year) {
-                                        localGradYears.removeAll { $0 == year }
-                                    } else {
-                                        localGradYears.append(year)
-                                    }
-                                }
-                            }
-                        }
-                        .padding(.horizontal, theme.spacing.xl)
                     }
 
                     // State
@@ -117,16 +96,87 @@ struct FilterSheet: View {
                         .pickerStyle(.menu)
                         .padding(.horizontal, theme.spacing.xl)
                     }
+
+                    // Min Height
+                    filterSection("Min Height") {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: theme.spacing.sm) {
+                                ForEach(heightOptions, id: \.inches) { option in
+                                    chipToggle(
+                                        label: option.label,
+                                        isSelected: localMinHeight == option.inches
+                                    ) {
+                                        localMinHeight = localMinHeight == option.inches ? nil : option.inches
+                                    }
+                                }
+                            }
+                            .padding(.horizontal, theme.spacing.xl)
+                        }
+                    }
+
+                    // Min Weight
+                    filterSection("Min Weight") {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: theme.spacing.sm) {
+                                ForEach(weightOptions, id: \.self) { lbs in
+                                    chipToggle(
+                                        label: "\(lbs) lbs",
+                                        isSelected: localMinWeight == lbs
+                                    ) {
+                                        localMinWeight = localMinWeight == lbs ? nil : lbs
+                                    }
+                                }
+                            }
+                            .padding(.horizontal, theme.spacing.xl)
+                        }
+                    }
+
+                    // Max 40 Time
+                    filterSection("Max 40 Time") {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: theme.spacing.sm) {
+                                ForEach(fortyOptions, id: \.self) { time in
+                                    chipToggle(
+                                        label: String(format: "%.1fs", time),
+                                        isSelected: localMaxForty == time
+                                    ) {
+                                        localMaxForty = localMaxForty == time ? nil : time
+                                    }
+                                }
+                            }
+                            .padding(.horizontal, theme.spacing.xl)
+                        }
+                    }
+
+                    // Min GPA
+                    filterSection("Min GPA") {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: theme.spacing.sm) {
+                                ForEach(gpaOptions, id: \.self) { gpa in
+                                    chipToggle(
+                                        label: String(format: "%.1f+", gpa),
+                                        isSelected: localMinGPA == gpa
+                                    ) {
+                                        localMinGPA = localMinGPA == gpa ? nil : gpa
+                                    }
+                                }
+                            }
+                            .padding(.horizontal, theme.spacing.xl)
+                        }
+                    }
                 }
                 .padding(.bottom, theme.spacing.xxxxl)
             }
         }
         .background(theme.color.background.primary.ignoresSafeArea())
         .onAppear {
-            localSport = filters.sport
-            localPositions = filters.positions
-            localGradYears = filters.gradYears
-            localState = filters.state
+            localPositions  = filters.positions
+            localGradYears  = filters.gradYears
+            localState      = filters.state
+            localMinHeight  = filters.minHeightInches
+            localMinWeight  = filters.minWeightLbs
+            localMaxForty   = filters.maxFortyTime
+            localMinGPA     = filters.minGPA
         }
     }
 
@@ -159,18 +209,24 @@ struct FilterSheet: View {
     }
 
     private func apply() {
-        filters.sport = localSport
-        filters.positions = localPositions
-        filters.gradYears = localGradYears
-        filters.state = localState
+        filters.positions       = localPositions
+        filters.gradYears       = localGradYears
+        filters.state           = localState
+        filters.minHeightInches = localMinHeight
+        filters.minWeightLbs    = localMinWeight
+        filters.maxFortyTime    = localMaxForty
+        filters.minGPA          = localMinGPA
         onApply()
         dismiss()
     }
 
     private func reset() {
-        localSport = nil
-        localPositions = []
-        localGradYears = []
-        localState = nil
+        localPositions  = []
+        localGradYears  = []
+        localState      = nil
+        localMinHeight  = nil
+        localMinWeight  = nil
+        localMaxForty   = nil
+        localMinGPA     = nil
     }
 }

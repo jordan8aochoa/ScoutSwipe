@@ -49,6 +49,8 @@ final class AuthService {
             "id": .string(userId.uuidString),
             "email": .string(email),
             "role": .string(role.rawValue),
+            "age_verified": .bool(true),
+            "terms_accepted_at": .string(ISO8601DateFormatter().string(from: Date())),
         ]
         try await supabase.from("users").insert(record).execute()
         await fetchAppUser(userId: userId)
@@ -65,12 +67,36 @@ final class AuthService {
             password: password
         )
         await fetchAppUser(userId: session.user.id)
+
+        // Save credentials for biometric sign-in
+        KeychainHelper.save(key: "scoutswipe.email", value: email)
+        KeychainHelper.save(key: "scoutswipe.password", value: password)
+
+        // Link device to this user for push notifications
+        if let user = currentUser {
+            await NotificationService.shared.login(userId: user.id.uuidString)
+            if user.role == .athlete {
+                await NotificationService.shared.requestPermission()
+            }
+        }
     }
 
     // MARK: - Sign Out
 
     func signOut() async throws {
         try await supabase.auth.signOut()
+        currentUser = nil
+        // Clear saved biometric credentials on explicit sign out
+        KeychainHelper.delete(key: "scoutswipe.email")
+        KeychainHelper.delete(key: "scoutswipe.password")
+    }
+
+    // MARK: - Delete Account
+
+    func deleteAccount() async throws {
+        // Call edge function which uses service role to delete the auth user.
+        // ON DELETE CASCADE removes all associated app data.
+        try await supabase.functions.invoke("delete-account")
         currentUser = nil
     }
 

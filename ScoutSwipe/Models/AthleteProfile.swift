@@ -8,6 +8,7 @@ struct AthleteProfile: Codable, Identifiable, Sendable, Hashable {
     var sport: String
     var position: String
     var schoolName: String
+    var schoolCity: String
     var schoolState: String        // 2-letter state code
     var graduationYear: Int
     var heightInches: Int?
@@ -16,12 +17,18 @@ struct AthleteProfile: Codable, Identifiable, Sendable, Hashable {
     var profileImageURL: String?
     var bio: String?
     var isPublished: Bool
+    var isPriority: Bool
+    var saveCount: Int
     var contactInfo: [String: String]?
     let createdAt: Date
     var updatedAt: Date
 
     // Joined from highlight_videos table (optional, fetched in feed)
     var highlightVideos: [HighlightVideo]?
+
+    // Set locally after fetching swipe_actions — not stored on athlete_profiles
+    var note: String?
+    var isTopPriority: Bool = false
 
     var fullName: String { "\(firstName) \(lastName)" }
 
@@ -33,6 +40,15 @@ struct AthleteProfile: Codable, Identifiable, Sendable, Hashable {
     var weightDisplay: String? {
         guard let w = weightLbs else { return nil }
         return "\(w) lbs"
+    }
+
+    var fortyTime: Double? {
+        guard let v = stats["forty_time"] else { return nil }
+        switch v.value {
+        case let d as Double: return d
+        case let i as Int:    return Double(i)
+        default:              return nil
+        }
     }
 
     // Initials for avatar fallback
@@ -50,6 +66,7 @@ struct AthleteProfile: Codable, Identifiable, Sendable, Hashable {
         case sport
         case position
         case schoolName = "school_name"
+        case schoolCity = "school_city"
         case schoolState = "school_state"
         case graduationYear = "graduation_year"
         case heightInches = "height_inches"
@@ -58,6 +75,8 @@ struct AthleteProfile: Codable, Identifiable, Sendable, Hashable {
         case profileImageURL = "profile_image_url"
         case bio
         case isPublished = "is_published"
+        case isPriority = "is_priority"
+        case saveCount = "save_count"
         case contactInfo = "contact_info"
         case createdAt = "created_at"
         case updatedAt = "updated_at"
@@ -122,53 +141,29 @@ struct AnyCodable: Codable, Sendable, Hashable {
     }
 }
 
-// MARK: - Common Sports
+// MARK: - Badge System
 
-enum Sport: String, CaseIterable, Sendable {
-    case football = "football"
-    case basketball = "basketball"
-    case baseball = "baseball"
-    case softball = "softball"
-    case soccer = "soccer"
-    case lacrosse = "lacrosse"
-    case volleyball = "volleyball"
-    case wrestling = "wrestling"
-    case trackField = "track_field"
-    case swimming = "swimming"
-    case tennis = "tennis"
-    case golf = "golf"
+struct AthleteBadge: Sendable {
+    let name: String
+    let color: String   // SF Symbol color name for ParadoxBadge
+    let level: Int
 
-    var displayName: String {
-        switch self {
-        case .football:    return "Football"
-        case .basketball:  return "Basketball"
-        case .baseball:    return "Baseball"
-        case .softball:    return "Softball"
-        case .soccer:      return "Soccer"
-        case .lacrosse:    return "Lacrosse"
-        case .volleyball:  return "Volleyball"
-        case .wrestling:   return "Wrestling"
-        case .trackField:  return "Track & Field"
-        case .swimming:    return "Swimming"
-        case .tennis:      return "Tennis"
-        case .golf:        return "Golf"
-        }
-    }
-
-    var positions: [String] {
-        switch self {
-        case .football:   return ["QB", "RB", "WR", "TE", "OL", "DL", "LB", "DB", "CB", "S", "K", "P"]
-        case .basketball: return ["PG", "SG", "SF", "PF", "C"]
-        case .baseball:   return ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF", "DH", "UTL"]
-        case .softball:   return ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF", "DP", "UTL"]
-        case .soccer:     return ["GK", "CB", "LB", "RB", "CDM", "CM", "CAM", "LW", "RW", "ST"]
-        case .lacrosse:   return ["A", "M", "D", "LSM", "FOGO", "G"]
-        case .volleyball: return ["S", "OH", "MB", "OPP", "L", "DS"]
-        case .wrestling:  return ["125", "133", "141", "149", "157", "165", "174", "184", "197", "285"]
-        case .trackField: return ["100m", "200m", "400m", "800m", "1500m", "5000m", "10000m", "HJ", "LJ", "TJ", "PV", "SP", "DT", "HT", "JT", "Decathlon", "Heptathlon", "Relay"]
-        case .swimming:   return ["Free", "Back", "Breast", "Fly", "IM", "Relay"]
-        case .tennis:     return ["Singles", "Doubles"]
-        case .golf:       return ["Individual"]
+    static func from(saveCount: Int) -> AthleteBadge? {
+        switch saveCount {
+        case 450...: return AthleteBadge(name: "Blue Chip",      color: "purple", level: 5)
+        case 350...: return AthleteBadge(name: "Top Recruit",    color: "red",    level: 4)
+        case 250...: return AthleteBadge(name: "Elite Prospect", color: "yellow", level: 3)
+        case 150...: return AthleteBadge(name: "Hot Prospect",   color: "gray",   level: 2)
+        case 50...:  return AthleteBadge(name: "Rising Star",    color: "brown",  level: 1)
+        default:     return nil
         }
     }
 }
+
+extension AthleteProfile {
+    var badge: AthleteBadge? { AthleteBadge.from(saveCount: saveCount) }
+}
+
+// MARK: - Football Positions
+
+let footballPositions: [String] = ["QB", "RB", "WR", "TE", "OL", "DL", "LB", "DB", "CB", "S", "K", "P"]
