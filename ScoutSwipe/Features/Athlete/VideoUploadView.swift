@@ -1,5 +1,5 @@
 import SwiftUI
-import PhotosUI
+@preconcurrency import PhotosUI
 import ParadoxUI
 
 struct VideoUploadView: View {
@@ -35,7 +35,7 @@ struct VideoUploadView: View {
                         matching: .videos,
                         photoLibrary: .shared()
                     ) {
-                        uploadZone
+                        VideoUploadZone()
                     }
                     .onChange(of: selectedItem) { _, item in
                         guard let item else { return }
@@ -73,7 +73,10 @@ struct VideoUploadView: View {
 
     // MARK: - Upload Zone
 
-    private var uploadZone: some View {
+    private struct VideoUploadZone: View {
+        @Environment(\.paradoxTheme) private var theme
+
+        var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: theme.radius.xl)
                 .fill(theme.color.surface.secondary)
@@ -95,9 +98,10 @@ struct VideoUploadView: View {
                     .foregroundStyle(theme.color.text.primary)
                 Text("MP4, MOV · Max 2 minutes")
                     .paradoxText(theme.typography.bodySmall)
-                    .foregroundStyle(theme.color.text.tertiary)
-            }
+                .foregroundStyle(theme.color.text.tertiary)
         }
+    }
+    }
     }
 
     // MARK: - Status View

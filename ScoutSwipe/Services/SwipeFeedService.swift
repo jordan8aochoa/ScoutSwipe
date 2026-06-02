@@ -106,18 +106,18 @@ final class SwipeFeedService {
 
         do {
             var body: [String: AnyJSON] = [
-                "cursor": .number(Double(cursor)),
-                "limit":  .number(20),
+                "cursor": .integer(cursor),
+                "limit":  .integer(20),
             ]
             body["sport"] = .string("football")
             if !filters.positions.isEmpty {
                 body["positions"] = .array(filters.positions.map { .string($0) })
             }
             if !filters.gradYears.isEmpty {
-                body["grad_years"] = .array(filters.gradYears.map { .number(Double($0)) })
+                body["grad_years"] = .array(filters.gradYears.map { .integer($0) })
             }
             if let state = filters.state { body["state"] = .string(state) }
-            if let gpa = filters.minGPA { body["min_gpa"] = .number(gpa) }
+            if let gpa = filters.minGPA { body["min_gpa"] = .double(gpa) }
 
             let response: FeedResponse = try await supabase.functions
                 .invoke("get-swipe-feed", options: .init(body: body))
@@ -276,7 +276,7 @@ final class SwipeFeedService {
 
     private func notifyAthleteInterest(athlete: AthleteProfile, coachId: UUID) async {
         do {
-            let coachProfile = await ScoutService.shared.profile
+            let coachProfile = ScoutService.shared.profile
             guard let coach = coachProfile else { return }
             let body: [String: AnyJSON] = [
                 "athlete_id":   .string(athlete.id.uuidString),

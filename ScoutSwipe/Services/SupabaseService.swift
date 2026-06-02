@@ -33,7 +33,6 @@ final class SupabaseService: Sendable {
 
 extension SupabaseService {
     var auth: AuthClient { client.auth }
-    var database: PostgrestClient { client.from("") }  // use client.from("table") directly
 
     func from(_ table: String) -> PostgrestQueryBuilder {
         client.from(table)

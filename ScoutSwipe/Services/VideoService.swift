@@ -27,11 +27,6 @@ final class VideoService {
             "athlete_id": .string(athleteId.uuidString),
         ]
 
-        let response = try await supabase.functions.invoke(
-            "mux-upload-url",
-            options: .init(body: body)
-        )
-
         struct UploadURLResponse: Decodable {
             let uploadUrl: String
             let uploadId: String
@@ -41,7 +36,10 @@ final class VideoService {
             }
         }
 
-        let decoded = try JSONDecoder().decode(UploadURLResponse.self, from: response)
+        let decoded: UploadURLResponse = try await supabase.functions.invoke(
+            "mux-upload-url",
+            options: .init(body: body)
+        )
         guard let url = URL(string: decoded.uploadUrl) else {
             throw ScoutSwipeError.uploadFailed("Invalid upload URL from Mux")
         }
@@ -175,7 +173,7 @@ final class VideoService {
             "mux_asset_id":     .string(assetId),
             "mux_playback_id":  .string(playbackId),
             "thumbnail_url":    .string(thumbnailUrl),
-            "sort_order":       .number(Double(sortOrder)),
+            "sort_order":       .integer(sortOrder),
         ]
 
         let video: HighlightVideo = try await supabase

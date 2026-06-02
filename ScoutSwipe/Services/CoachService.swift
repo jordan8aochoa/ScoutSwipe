@@ -75,8 +75,7 @@ final class CoachService {
 
     func triggerVerification() async {
         do {
-            let response = try await supabase.functions.invoke("verify-coach")
-            let result = try JSONDecoder().decode([String: Bool].self, from: response)
+            let result: [String: Bool] = try await supabase.functions.invoke("verify-coach")
             if result["verified"] == true {
                 profile?.isVerified = true
             }

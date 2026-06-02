@@ -82,6 +82,32 @@ struct AthleteProfile: Codable, Identifiable, Sendable, Hashable {
         case updatedAt = "updated_at"
         case highlightVideos = "highlight_videos"
     }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        userId = try container.decode(UUID.self, forKey: .userId)
+        firstName = try container.decode(String.self, forKey: .firstName)
+        lastName = try container.decode(String.self, forKey: .lastName)
+        sport = try container.decode(String.self, forKey: .sport)
+        position = try container.decode(String.self, forKey: .position)
+        schoolName = try container.decode(String.self, forKey: .schoolName)
+        schoolCity = try container.decode(String.self, forKey: .schoolCity)
+        schoolState = try container.decode(String.self, forKey: .schoolState)
+        graduationYear = try container.decode(Int.self, forKey: .graduationYear)
+        heightInches = try container.decodeIfPresent(Int.self, forKey: .heightInches)
+        weightLbs = try container.decodeIfPresent(Int.self, forKey: .weightLbs)
+        stats = try container.decodeIfPresent([String: AnyCodable].self, forKey: .stats) ?? [:]
+        profileImageURL = try container.decodeIfPresent(String.self, forKey: .profileImageURL)
+        bio = try container.decodeIfPresent(String.self, forKey: .bio)
+        isPublished = try container.decodeIfPresent(Bool.self, forKey: .isPublished) ?? false
+        isPriority = try container.decodeIfPresent(Bool.self, forKey: .isPriority) ?? false
+        saveCount = try container.decodeIfPresent(Int.self, forKey: .saveCount) ?? 0
+        contactInfo = try container.decodeIfPresent([String: String].self, forKey: .contactInfo)
+        createdAt = try container.decodeIfPresent(Date.self, forKey: .createdAt) ?? Date()
+        updatedAt = try container.decodeIfPresent(Date.self, forKey: .updatedAt) ?? createdAt
+        highlightVideos = try container.decodeIfPresent([HighlightVideo].self, forKey: .highlightVideos)
+    }
 }
 
 // Flexible JSON value wrapper for `stats: JSONB`

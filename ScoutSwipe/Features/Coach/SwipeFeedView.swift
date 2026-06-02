@@ -81,7 +81,10 @@ struct SwipeFeedView: View {
         }
         .background(theme.color.background.primary.ignoresSafeArea())
         .sheet(isPresented: $showFilters) {
-            FilterSheet(filters: $feedService.filters) {
+            FilterSheet(filters: Binding(
+                get: { feedService.filters },
+                set: { feedService.filters = $0 }
+            )) {
                 Task { await feedService.loadFeed(reset: true) }
             }
         }

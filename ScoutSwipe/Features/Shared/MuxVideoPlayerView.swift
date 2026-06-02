@@ -96,9 +96,11 @@ struct FeedVideoPlayerView: View {
         let interval = CMTime(seconds: 0.5, preferredTimescale: 600)
         timeObserver = p.addPeriodicTimeObserver(forInterval: interval, queue: .main) { time in
             let seconds = time.seconds
-            if seconds >= self.clipEnd && !self.hitLimit {
-                p.pause()
-                self.hitLimit = true
+            Task { @MainActor in
+                if seconds >= self.clipEnd && !self.hitLimit {
+                    p.pause()
+                    self.hitLimit = true
+                }
             }
         }
 

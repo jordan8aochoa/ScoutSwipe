@@ -22,10 +22,6 @@ final class SubscriptionService {
         transactionListener = listenForTransactions()
     }
 
-    deinit {
-        transactionListener?.cancel()
-    }
-
     // MARK: - Load Products
 
     func loadProducts() async {

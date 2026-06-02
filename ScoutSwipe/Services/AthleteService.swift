@@ -51,8 +51,8 @@ final class AthleteService {
         var statsJSON: [String: AnyJSON] = [:]
         for (key, val) in stats {
             switch val.value {
-            case let d as Double: statsJSON[key] = .number(d)
-            case let i as Int:    statsJSON[key] = .number(Double(i))
+            case let d as Double: statsJSON[key] = .double(d)
+            case let i as Int:    statsJSON[key] = .integer(i)
             default: break
             }
         }
@@ -66,7 +66,7 @@ final class AthleteService {
             "school_name":     .string(schoolName),
             "school_city":     .string(schoolCity),
             "school_state":    .string(schoolState),
-            "graduation_year": .number(Double(graduationYear)),
+            "graduation_year": .integer(graduationYear),
             "is_published":    .bool(false),
         ]
         if !statsJSON.isEmpty {
@@ -75,7 +75,7 @@ final class AthleteService {
 
         let created: AthleteProfile = try await supabase
             .from("athlete_profiles")
-            .insert(body)
+            .upsert(body, onConflict: "user_id")
             .select("*, highlight_videos(*)")
             .single()
             .execute()
@@ -108,8 +108,8 @@ final class AthleteService {
 
     func updatePhysical(heightInches: Int?, weightLbs: Int?) async throws {
         var updates: [String: AnyJSON] = [:]
-        if let h = heightInches { updates["height_inches"] = .number(Double(h)) }
-        if let w = weightLbs    { updates["weight_lbs"]    = .number(Double(w)) }
+        if let h = heightInches { updates["height_inches"] = .integer(h) }
+        if let w = weightLbs    { updates["weight_lbs"]    = .integer(w) }
         try await updateProfile(updates)
     }
 

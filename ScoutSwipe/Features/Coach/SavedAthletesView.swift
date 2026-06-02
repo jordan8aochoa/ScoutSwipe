@@ -142,7 +142,7 @@ struct SavedAthletesView: View {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 44))
                 .foregroundStyle(theme.color.text.tertiary)
-            Text("No results for "\(searchQuery)"")
+            Text("No results for \"\(searchQuery)\"")
                 .paradoxText(theme.typography.body)
                 .foregroundStyle(theme.color.text.secondary)
             Spacer()

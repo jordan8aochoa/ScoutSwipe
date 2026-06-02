@@ -74,7 +74,7 @@ final class AuthService {
 
         // Link device to this user for push notifications
         if let user = currentUser {
-            await NotificationService.shared.login(userId: user.id.uuidString)
+            NotificationService.shared.login(userId: user.id.uuidString)
             if user.role == .athlete {
                 await NotificationService.shared.requestPermission()
             }
@@ -106,6 +106,14 @@ final class AuthService {
         // Access synchronously from cached session
         // For async access, use supabase.auth.session
         currentUser?.id
+    }
+
+    func refreshCurrentUser() async {
+        guard let userId = currentUser?.id else {
+            await restoreSession()
+            return
+        }
+        await fetchAppUser(userId: userId)
     }
 
     // MARK: - Private

@@ -38,7 +38,9 @@ struct RootView: View {
             LaunchView()
 
         case .unauthenticated:
-            AuthRootView()
+            NavigationStack {
+                AuthRootView()
+            }
 
         case .onboarding:
             RoleSelectionView()

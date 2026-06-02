@@ -194,14 +194,6 @@ struct AthleteDetailView: View {
                 .foregroundStyle(theme.color.text.primary)
                 .padding(.horizontal, theme.spacing.xl)
 
-            var orderedStats = PositionStats.fields(for: athlete.position)
-                .compactMap { field -> (String, AnyCodable)? in
-                    guard let v = athlete.stats[field.key] else { return nil }
-                    return (field.label, v)
-                }
-            if let gpa = athlete.stats["gpa"] {
-                orderedStats.insert(("GPA", gpa), at: 0)
-            }
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: theme.spacing.md) {
                 ForEach(orderedStats, id: \.0) { label, value in
                     ParadoxCard {
@@ -220,6 +212,18 @@ struct AthleteDetailView: View {
             }
             .padding(.horizontal, theme.spacing.xl)
         }
+    }
+
+    private var orderedStats: [(String, AnyCodable)] {
+        var stats = PositionStats.fields(for: athlete.position)
+            .compactMap { field -> (String, AnyCodable)? in
+                guard let value = athlete.stats[field.key] else { return nil }
+                return (field.label, value)
+            }
+        if let gpa = athlete.stats["gpa"] {
+            stats.insert(("GPA", gpa), at: 0)
+        }
+        return stats
     }
 
     private func bioSection(bio: String) -> some View {

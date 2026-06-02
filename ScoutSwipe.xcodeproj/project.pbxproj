@@ -1,0 +1,676 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0905BADB988C5AD06849125A /* CoachSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB75EDEC2BBFC2E41D3D522A /* CoachSettingsView.swift */; };
+		1314D642B17AA2F711B8AE5B /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA70ED4B4AB47D80CEE83072 /* AppState.swift */; };
+		1F0E1D86A7FF26B7DCE2DBF9 /* RoleSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8735181FF7666594834A85E7 /* RoleSelectionView.swift */; };
+		2032A4DADD3229919AB28A39 /* User.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79865C35973033A867B2711B /* User.swift */; };
+		20C992DA32C11932FE9D9560 /* EngagementSignal.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD819A6F33F62C510A0BECC3 /* EngagementSignal.swift */; };
+		221ED1D09E8763850CE68A68 /* SavedAthletesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20AC766F9A030F02125B539 /* SavedAthletesView.swift */; };
+		223311E706F42601F44047EE /* RevenueCat in Frameworks */ = {isa = PBXBuildFile; productRef = 51A75F7B3BA66F79C2FE1D8E /* RevenueCat */; };
+		224BEA2BD28702CFDE917E06 /* SwipeFeedService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A56C1BF3ACF1EBD048EBCBD9 /* SwipeFeedService.swift */; };
+		2423BA3067F701BA6FCD575B /* ParadoxUI in Frameworks */ = {isa = PBXBuildFile; productRef = 8A6AA9652E86FCED25101560 /* ParadoxUI */; };
+		2465AAE4480013DA39D39CEE /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 1F3C51154654A72B5A66A399 /* Supabase */; };
+		251F09E713B044918684199C /* AthleteProfile+Completeness.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A80A2517CA2111D94D6ED3C /* AthleteProfile+Completeness.swift */; };
+		277CEAEDF663A8EE14BBCE36 /* ScoutNoteSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DD8C3ED3E04DFB01D349804 /* ScoutNoteSheet.swift */; };
+		2B13CAB149B2C0B71998D485 /* ScoutSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4816F00F5CC2362C7AE469F /* ScoutSettingsView.swift */; };
+		2BD7821AD8D69C4F56947C2C /* SubscriptionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 650EB99091BB5E0AF590A647 /* SubscriptionService.swift */; };
+		3AC577C3FE8407F7A69325CA /* ScoutProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BE90E07220B2D1544D13567 /* ScoutProfile.swift */; };
+		3D6E10953403FFF800D0030C /* ReportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28BBDCF2A06FA34B2307EE34 /* ReportView.swift */; };
+		4445E4682DA81A40376AC466 /* MuxVideoPlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7CC9F20C6F3623C8E1FCD1B /* MuxVideoPlayerView.swift */; };
+		446C812AC899F8413EB2E68A /* AthleteService.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAB42D58DD2152FE3F98B057 /* AthleteService.swift */; };
+		45BC3F2EEFF0DF4F9934A353 /* PurchaseService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02D88B9AC564B3728C9A855A /* PurchaseService.swift */; };
+		497D03A9EC4328E8799352BE /* VerificationPendingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDB74D7D9B60B4D4B40C1CBB /* VerificationPendingView.swift */; };
+		4AC373FDD33306E96DDED8D4 /* AthleteSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E72D4859A3D808B5B78EE464 /* AthleteSettingsView.swift */; };
+		4B159340858582AE279FB930 /* CoachService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F493523B19A403ABF0BDE62 /* CoachService.swift */; };
+		4CC1E295AC968CE22E86A604 /* AthleteProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8214D09979F9FBB8E6BAAFC1 /* AthleteProfile.swift */; };
+		4EC8D1941D9EF1901F65C89D /* AthleteNotification.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60400C63E81BAF02580A1C51 /* AthleteNotification.swift */; };
+		535F03DCDFEB95CA5DC338CF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 144D48C23336B83976FDD46D /* Assets.xcassets */; };
+		5A47222C0AE246AA9C299500 /* VideoService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1EAD1519E73462B63D22440 /* VideoService.swift */; };
+		5CD651276DF67BB56221F4B3 /* ProfileSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEEB519D7CCF8C5B9AB497D1 /* ProfileSetupView.swift */; };
+		64E6376A59DDEC66159964FD /* AthleteDiscoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0214E6923F59E9B66201AB5 /* AthleteDiscoverView.swift */; };
+		6B016D04D34056E6CC9986C8 /* SportsBadgeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE679255592E2415A61D1D3A /* SportsBadgeView.swift */; };
+		6FFC746D2A9AF565DC0A0C03 /* PositionStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F737EDAB6C9BB1F0542DC8F /* PositionStats.swift */; };
+		70E00E5798B462AACC886292 /* AthleteTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 854FA98B7E35F487673DD5ED /* AthleteTabView.swift */; };
+		7D49EDB107CD83E3B409A906 /* HighlightVideo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40751E199CC0610C02213A3A /* HighlightVideo.swift */; };
+		804BE0818B5B6B761D5A9EE5 /* SwipeGestureHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDAB318F11850EDADCC141DC /* SwipeGestureHandler.swift */; };
+		82EE85942D11795B0C680DA5 /* ScoutProfileSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2631AF769EC9635B825C44B3 /* ScoutProfileSetupView.swift */; };
+		85CC7E177928A8D55ECF555D /* PriorityUpgradeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13B183B3ACFD86114DCFC6F9 /* PriorityUpgradeView.swift */; };
+		85D333C6762CE26D6EA4B45C /* SignUpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEC991F2A39871AB630A8AD0 /* SignUpView.swift */; };
+		8A8D4131650EB6A121A137BF /* SwipeCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 628A1B70019D645CE6F3E657 /* SwipeCardView.swift */; };
+		90F2E57FB5A26ECA69703DAF /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BFB5298EE873F5673A31057 /* NotificationService.swift */; };
+		913C3262A5C1BE9F5AE96E01 /* SwipeFeedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56DE5FB7A2ADE74DE63FC010 /* SwipeFeedView.swift */; };
+		928F555E0FCD75FABC3DAF46 /* SaveOnboardingSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4882AE64D21429BD36B09C56 /* SaveOnboardingSheet.swift */; };
+		92EE6C04AF77E9B9457FD920 /* SwipeAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4542049BB1F73A804479EC9 /* SwipeAction.swift */; };
+		9A9EDB328B3E604685B810A3 /* AthleteDiscoverService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C3043DC238A60918705A50E /* AthleteDiscoverService.swift */; };
+		9AD7F4A372FF1684D6B0D068 /* EngagementService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2AC6DA1424A896109978C19 /* EngagementService.swift */; };
+		9C214BC8AACC4D4E500C840F /* EngagementView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79C699B93070DC815167D16B /* EngagementView.swift */; };
+		A4EB18A801B629BA7B856BDD /* FilterSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3190758B7DA6446436D46F52 /* FilterSheet.swift */; };
+		AB0322A3537D03AB0097CCBA /* VideoUploadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B24997B72C28632D54C4868B /* VideoUploadView.swift */; };
+		AD0407CB337ABF97E9516681 /* AthleteDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5996108D7077E27D1E5C2313 /* AthleteDetailView.swift */; };
+		AE999EE43416C0B50B44B008 /* ProfilePhotoPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C53AA14B5F0D3E39BF1B72A /* ProfilePhotoPicker.swift */; };
+		B3262F57F36C87B897E067B6 /* KeychainHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C054D21338FB6BA32D4D9FF /* KeychainHelper.swift */; };
+		B7B8D1859EF19AEE752CDEEB /* SupabaseService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B819F23ADECCE60CD35C4FA8 /* SupabaseService.swift */; };
+		B877154A82D01D064520545B /* CoachProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB77E9A365DDDFEF84370F64 /* CoachProfile.swift */; };
+		BA18FCF149D60DD198088F5D /* AthleteHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEA97CA7D29172FC6E62418A /* AthleteHomeView.swift */; };
+		BE626DC759F252BAB950BD2F /* ScoutService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4905D32DD779D176C7283091 /* ScoutService.swift */; };
+		C1BB18BD87DCAD8AE00F8486 /* AuthRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24BB06A75D47554A43BEE78E /* AuthRootView.swift */; };
+		C36CF3D5E41D7D8E08DD82D2 /* AuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90E5E305E2C2E4C74427B580 /* AuthService.swift */; };
+		C74B27377A6AB9C6A5A77C20 /* ScoutSwipeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17A4D015209F14F9B39C9BAF /* ScoutSwipeApp.swift */; };
+		D0FB039BDB703CA29C75FB97 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F310B38E182B04732E0CC404 /* LoginView.swift */; };
+		E5470CBEEE182A9BF4D1F427 /* DesignSystemCompatibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = 779F17AAB9DC69C5ABCB0FC0 /* DesignSystemCompatibility.swift */; };
+		E73F1FB768FB171D7AAB8C70 /* SubscriptionPaywallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D39E65537AF2AC3B7B9AF53 /* SubscriptionPaywallView.swift */; };
+		F737D098AB69A86EFEB95BB1 /* CoachTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A8778553A8F7E2E4CD3AE0A /* CoachTabView.swift */; };
+		F919700BDC3050B5E8753811 /* ScoutTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46108F6D10C0B6590957F78C /* ScoutTabView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		02D88B9AC564B3728C9A855A /* PurchaseService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PurchaseService.swift; sourceTree = "<group>"; };
+		0A80A2517CA2111D94D6ED3C /* AthleteProfile+Completeness.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AthleteProfile+Completeness.swift"; sourceTree = "<group>"; };
+		0C53AA14B5F0D3E39BF1B72A /* ProfilePhotoPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfilePhotoPicker.swift; sourceTree = "<group>"; };
+		0D39E65537AF2AC3B7B9AF53 /* SubscriptionPaywallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionPaywallView.swift; sourceTree = "<group>"; };
+		13B183B3ACFD86114DCFC6F9 /* PriorityUpgradeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriorityUpgradeView.swift; sourceTree = "<group>"; };
+		144D48C23336B83976FDD46D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		17A4D015209F14F9B39C9BAF /* ScoutSwipeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoutSwipeApp.swift; sourceTree = "<group>"; };
+		1A8778553A8F7E2E4CD3AE0A /* CoachTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachTabView.swift; sourceTree = "<group>"; };
+		1C50478E6BC9316F57AF54B4 /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+		1DE5EF4948E2CBFD1B9DA3DF /* supabase-swift */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "supabase-swift"; path = "../supabase-swift"; sourceTree = SOURCE_ROOT; };
+		1F493523B19A403ABF0BDE62 /* CoachService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachService.swift; sourceTree = "<group>"; };
+		24BB06A75D47554A43BEE78E /* AuthRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthRootView.swift; sourceTree = "<group>"; };
+		2631AF769EC9635B825C44B3 /* ScoutProfileSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoutProfileSetupView.swift; sourceTree = "<group>"; };
+		28BBDCF2A06FA34B2307EE34 /* ReportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportView.swift; sourceTree = "<group>"; };
+		3190758B7DA6446436D46F52 /* FilterSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilterSheet.swift; sourceTree = "<group>"; };
+		3BA08932DC08363DF976A34E /* ParadoxDesignSystem */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ParadoxDesignSystem; path = ../code/ParadoxDesignSystem; sourceTree = SOURCE_ROOT; };
+		3F737EDAB6C9BB1F0542DC8F /* PositionStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PositionStats.swift; sourceTree = "<group>"; };
+		40751E199CC0610C02213A3A /* HighlightVideo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HighlightVideo.swift; sourceTree = "<group>"; };
+		46108F6D10C0B6590957F78C /* ScoutTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoutTabView.swift; sourceTree = "<group>"; };
+		4882AE64D21429BD36B09C56 /* SaveOnboardingSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveOnboardingSheet.swift; sourceTree = "<group>"; };
+		4905D32DD779D176C7283091 /* ScoutService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoutService.swift; sourceTree = "<group>"; };
+		4C3043DC238A60918705A50E /* AthleteDiscoverService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AthleteDiscoverService.swift; sourceTree = "<group>"; };
+		542CB0C54ED44E04D4F21135 /* ScoutSwipe.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ScoutSwipe.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		56DE5FB7A2ADE74DE63FC010 /* SwipeFeedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeFeedView.swift; sourceTree = "<group>"; };
+		5996108D7077E27D1E5C2313 /* AthleteDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AthleteDetailView.swift; sourceTree = "<group>"; };
+		5BE90E07220B2D1544D13567 /* ScoutProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoutProfile.swift; sourceTree = "<group>"; };
+		60400C63E81BAF02580A1C51 /* AthleteNotification.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AthleteNotification.swift; sourceTree = "<group>"; };
+		628A1B70019D645CE6F3E657 /* SwipeCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeCardView.swift; sourceTree = "<group>"; };
+		650EB99091BB5E0AF590A647 /* SubscriptionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionService.swift; sourceTree = "<group>"; };
+		66F0892EC24E0E5534CD953F /* purchases-ios */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "purchases-ios"; path = "../purchases-ios"; sourceTree = SOURCE_ROOT; };
+		6DD8C3ED3E04DFB01D349804 /* ScoutNoteSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoutNoteSheet.swift; sourceTree = "<group>"; };
+		779F17AAB9DC69C5ABCB0FC0 /* DesignSystemCompatibility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystemCompatibility.swift; sourceTree = "<group>"; };
+		79865C35973033A867B2711B /* User.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = User.swift; sourceTree = "<group>"; };
+		79C699B93070DC815167D16B /* EngagementView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngagementView.swift; sourceTree = "<group>"; };
+		8214D09979F9FBB8E6BAAFC1 /* AthleteProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AthleteProfile.swift; sourceTree = "<group>"; };
+		854FA98B7E35F487673DD5ED /* AthleteTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AthleteTabView.swift; sourceTree = "<group>"; };
+		8735181FF7666594834A85E7 /* RoleSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoleSelectionView.swift; sourceTree = "<group>"; };
+		8BFB5298EE873F5673A31057 /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
+		8C054D21338FB6BA32D4D9FF /* KeychainHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainHelper.swift; sourceTree = "<group>"; };
+		90E5E305E2C2E4C74427B580 /* AuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthService.swift; sourceTree = "<group>"; };
+		A56C1BF3ACF1EBD048EBCBD9 /* SwipeFeedService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeFeedService.swift; sourceTree = "<group>"; };
+		AB75EDEC2BBFC2E41D3D522A /* CoachSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachSettingsView.swift; sourceTree = "<group>"; };
+		B1EAD1519E73462B63D22440 /* VideoService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoService.swift; sourceTree = "<group>"; };
+		B24997B72C28632D54C4868B /* VideoUploadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoUploadView.swift; sourceTree = "<group>"; };
+		B819F23ADECCE60CD35C4FA8 /* SupabaseService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseService.swift; sourceTree = "<group>"; };
+		C20AC766F9A030F02125B539 /* SavedAthletesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedAthletesView.swift; sourceTree = "<group>"; };
+		C4542049BB1F73A804479EC9 /* SwipeAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeAction.swift; sourceTree = "<group>"; };
+		CAB42D58DD2152FE3F98B057 /* AthleteService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AthleteService.swift; sourceTree = "<group>"; };
+		CB77E9A365DDDFEF84370F64 /* CoachProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachProfile.swift; sourceTree = "<group>"; };
+		CDAB318F11850EDADCC141DC /* SwipeGestureHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeGestureHandler.swift; sourceTree = "<group>"; };
+		CEC991F2A39871AB630A8AD0 /* SignUpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignUpView.swift; sourceTree = "<group>"; };
+		D2AC6DA1424A896109978C19 /* EngagementService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngagementService.swift; sourceTree = "<group>"; };
+		DD819A6F33F62C510A0BECC3 /* EngagementSignal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngagementSignal.swift; sourceTree = "<group>"; };
+		DDB74D7D9B60B4D4B40C1CBB /* VerificationPendingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VerificationPendingView.swift; sourceTree = "<group>"; };
+		E72D4859A3D808B5B78EE464 /* AthleteSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AthleteSettingsView.swift; sourceTree = "<group>"; };
+		EA70ED4B4AB47D80CEE83072 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+		EEA97CA7D29172FC6E62418A /* AthleteHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AthleteHomeView.swift; sourceTree = "<group>"; };
+		EEEB519D7CCF8C5B9AB497D1 /* ProfileSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileSetupView.swift; sourceTree = "<group>"; };
+		F0214E6923F59E9B66201AB5 /* AthleteDiscoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AthleteDiscoverView.swift; sourceTree = "<group>"; };
+		F310B38E182B04732E0CC404 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		F4816F00F5CC2362C7AE469F /* ScoutSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoutSettingsView.swift; sourceTree = "<group>"; };
+		F7CC9F20C6F3623C8E1FCD1B /* MuxVideoPlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MuxVideoPlayerView.swift; sourceTree = "<group>"; };
+		FE679255592E2415A61D1D3A /* SportsBadgeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SportsBadgeView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A9B6EF6198F7C69A8B865FB4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2423BA3067F701BA6FCD575B /* ParadoxUI in Frameworks */,
+				2465AAE4480013DA39D39CEE /* Supabase in Frameworks */,
+				223311E706F42601F44047EE /* RevenueCat in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		114F5F030EADB6731C19A795 /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				C695067841788C4DC320DD61 /* Athlete */,
+				DFC21CFB36E0816DB1FC4117 /* Auth */,
+				BB00A3C827EA58736D173FB1 /* Coach */,
+				3A9661B444AA6ED0C0B5A7DA /* Shared */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		1502E8CB9DD5C5BA9D3AFF87 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				60400C63E81BAF02580A1C51 /* AthleteNotification.swift */,
+				8214D09979F9FBB8E6BAAFC1 /* AthleteProfile.swift */,
+				CB77E9A365DDDFEF84370F64 /* CoachProfile.swift */,
+				DD819A6F33F62C510A0BECC3 /* EngagementSignal.swift */,
+				40751E199CC0610C02213A3A /* HighlightVideo.swift */,
+				3F737EDAB6C9BB1F0542DC8F /* PositionStats.swift */,
+				5BE90E07220B2D1544D13567 /* ScoutProfile.swift */,
+				C4542049BB1F73A804479EC9 /* SwipeAction.swift */,
+				79865C35973033A867B2711B /* User.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		3269E9FA16B37A835869145E /* ScoutSwipe */ = {
+			isa = PBXGroup;
+			children = (
+				EA70ED4B4AB47D80CEE83072 /* AppState.swift */,
+				144D48C23336B83976FDD46D /* Assets.xcassets */,
+				1C50478E6BC9316F57AF54B4 /* Config.xcconfig */,
+				779F17AAB9DC69C5ABCB0FC0 /* DesignSystemCompatibility.swift */,
+				17A4D015209F14F9B39C9BAF /* ScoutSwipeApp.swift */,
+				79A602471D26A8DD90EA010F /* Extensions */,
+				114F5F030EADB6731C19A795 /* Features */,
+				1502E8CB9DD5C5BA9D3AFF87 /* Models */,
+				5C7CF9C6459C956E472C7BB2 /* Navigation */,
+				A8C41D6D02DAFDDA757857BC /* Services */,
+			);
+			path = ScoutSwipe;
+			sourceTree = "<group>";
+		};
+		3A9661B444AA6ED0C0B5A7DA /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				F7CC9F20C6F3623C8E1FCD1B /* MuxVideoPlayerView.swift */,
+				0C53AA14B5F0D3E39BF1B72A /* ProfilePhotoPicker.swift */,
+				28BBDCF2A06FA34B2307EE34 /* ReportView.swift */,
+				FE679255592E2415A61D1D3A /* SportsBadgeView.swift */,
+				DDB74D7D9B60B4D4B40C1CBB /* VerificationPendingView.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		5C7CF9C6459C956E472C7BB2 /* Navigation */ = {
+			isa = PBXGroup;
+			children = (
+				854FA98B7E35F487673DD5ED /* AthleteTabView.swift */,
+				1A8778553A8F7E2E4CD3AE0A /* CoachTabView.swift */,
+				46108F6D10C0B6590957F78C /* ScoutTabView.swift */,
+			);
+			path = Navigation;
+			sourceTree = "<group>";
+		};
+		79A602471D26A8DD90EA010F /* Extensions */ = {
+			isa = PBXGroup;
+			children = (
+				0A80A2517CA2111D94D6ED3C /* AthleteProfile+Completeness.swift */,
+				8C054D21338FB6BA32D4D9FF /* KeychainHelper.swift */,
+			);
+			path = Extensions;
+			sourceTree = "<group>";
+		};
+		7B3A203BC4B250F6F7B2FD76 = {
+			isa = PBXGroup;
+			children = (
+				8B7F62494F810FFB4B846CC9 /* Packages */,
+				3269E9FA16B37A835869145E /* ScoutSwipe */,
+				8FC747FC09821468DE9C79FC /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		8B7F62494F810FFB4B846CC9 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				3BA08932DC08363DF976A34E /* ParadoxDesignSystem */,
+				66F0892EC24E0E5534CD953F /* purchases-ios */,
+				1DE5EF4948E2CBFD1B9DA3DF /* supabase-swift */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		8FC747FC09821468DE9C79FC /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				542CB0C54ED44E04D4F21135 /* ScoutSwipe.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A8C41D6D02DAFDDA757857BC /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				4C3043DC238A60918705A50E /* AthleteDiscoverService.swift */,
+				CAB42D58DD2152FE3F98B057 /* AthleteService.swift */,
+				90E5E305E2C2E4C74427B580 /* AuthService.swift */,
+				1F493523B19A403ABF0BDE62 /* CoachService.swift */,
+				D2AC6DA1424A896109978C19 /* EngagementService.swift */,
+				8BFB5298EE873F5673A31057 /* NotificationService.swift */,
+				02D88B9AC564B3728C9A855A /* PurchaseService.swift */,
+				4905D32DD779D176C7283091 /* ScoutService.swift */,
+				650EB99091BB5E0AF590A647 /* SubscriptionService.swift */,
+				B819F23ADECCE60CD35C4FA8 /* SupabaseService.swift */,
+				A56C1BF3ACF1EBD048EBCBD9 /* SwipeFeedService.swift */,
+				B1EAD1519E73462B63D22440 /* VideoService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		BB00A3C827EA58736D173FB1 /* Coach */ = {
+			isa = PBXGroup;
+			children = (
+				5996108D7077E27D1E5C2313 /* AthleteDetailView.swift */,
+				AB75EDEC2BBFC2E41D3D522A /* CoachSettingsView.swift */,
+				3190758B7DA6446436D46F52 /* FilterSheet.swift */,
+				C20AC766F9A030F02125B539 /* SavedAthletesView.swift */,
+				4882AE64D21429BD36B09C56 /* SaveOnboardingSheet.swift */,
+				6DD8C3ED3E04DFB01D349804 /* ScoutNoteSheet.swift */,
+				2631AF769EC9635B825C44B3 /* ScoutProfileSetupView.swift */,
+				F4816F00F5CC2362C7AE469F /* ScoutSettingsView.swift */,
+				628A1B70019D645CE6F3E657 /* SwipeCardView.swift */,
+				56DE5FB7A2ADE74DE63FC010 /* SwipeFeedView.swift */,
+				CDAB318F11850EDADCC141DC /* SwipeGestureHandler.swift */,
+			);
+			path = Coach;
+			sourceTree = "<group>";
+		};
+		C695067841788C4DC320DD61 /* Athlete */ = {
+			isa = PBXGroup;
+			children = (
+				F0214E6923F59E9B66201AB5 /* AthleteDiscoverView.swift */,
+				EEA97CA7D29172FC6E62418A /* AthleteHomeView.swift */,
+				E72D4859A3D808B5B78EE464 /* AthleteSettingsView.swift */,
+				79C699B93070DC815167D16B /* EngagementView.swift */,
+				13B183B3ACFD86114DCFC6F9 /* PriorityUpgradeView.swift */,
+				EEEB519D7CCF8C5B9AB497D1 /* ProfileSetupView.swift */,
+				0D39E65537AF2AC3B7B9AF53 /* SubscriptionPaywallView.swift */,
+				B24997B72C28632D54C4868B /* VideoUploadView.swift */,
+			);
+			path = Athlete;
+			sourceTree = "<group>";
+		};
+		DFC21CFB36E0816DB1FC4117 /* Auth */ = {
+			isa = PBXGroup;
+			children = (
+				24BB06A75D47554A43BEE78E /* AuthRootView.swift */,
+				F310B38E182B04732E0CC404 /* LoginView.swift */,
+				8735181FF7666594834A85E7 /* RoleSelectionView.swift */,
+				CEC991F2A39871AB630A8AD0 /* SignUpView.swift */,
+			);
+			path = Auth;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		C862A5E2454D957E7D4B47A2 /* ScoutSwipe */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 816B5E48CC817834EDA36196 /* Build configuration list for PBXNativeTarget "ScoutSwipe" */;
+			buildPhases = (
+				961C7053E0C69623FDB0E498 /* Sources */,
+				86AABAC653E8FB6A245941FC /* Resources */,
+				A9B6EF6198F7C69A8B865FB4 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ScoutSwipe;
+			packageProductDependencies = (
+				8A6AA9652E86FCED25101560 /* ParadoxUI */,
+				1F3C51154654A72B5A66A399 /* Supabase */,
+				51A75F7B3BA66F79C2FE1D8E /* RevenueCat */,
+			);
+			productName = ScoutSwipe;
+			productReference = 542CB0C54ED44E04D4F21135 /* ScoutSwipe.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F06FFA9253FF5FDD5AFD2065 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 8FEAD33871375B94E3F44238 /* Build configuration list for PBXProject "ScoutSwipe" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 7B3A203BC4B250F6F7B2FD76;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				56609A38F59E629E1AC5FDB0 /* XCLocalSwiftPackageReference "/Users/paradoxai/code/ParadoxDesignSystem" */,
+				6C40615ED8FDC1200444885F /* XCLocalSwiftPackageReference "/Users/paradoxai/purchases-ios" */,
+				B2E72D98D39C3525EDEE8193 /* XCLocalSwiftPackageReference "/Users/paradoxai/supabase-swift" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 8FC747FC09821468DE9C79FC /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				C862A5E2454D957E7D4B47A2 /* ScoutSwipe */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		86AABAC653E8FB6A245941FC /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				535F03DCDFEB95CA5DC338CF /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		961C7053E0C69623FDB0E498 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1314D642B17AA2F711B8AE5B /* AppState.swift in Sources */,
+				AD0407CB337ABF97E9516681 /* AthleteDetailView.swift in Sources */,
+				9A9EDB328B3E604685B810A3 /* AthleteDiscoverService.swift in Sources */,
+				64E6376A59DDEC66159964FD /* AthleteDiscoverView.swift in Sources */,
+				BA18FCF149D60DD198088F5D /* AthleteHomeView.swift in Sources */,
+				4EC8D1941D9EF1901F65C89D /* AthleteNotification.swift in Sources */,
+				251F09E713B044918684199C /* AthleteProfile+Completeness.swift in Sources */,
+				4CC1E295AC968CE22E86A604 /* AthleteProfile.swift in Sources */,
+				446C812AC899F8413EB2E68A /* AthleteService.swift in Sources */,
+				4AC373FDD33306E96DDED8D4 /* AthleteSettingsView.swift in Sources */,
+				70E00E5798B462AACC886292 /* AthleteTabView.swift in Sources */,
+				C1BB18BD87DCAD8AE00F8486 /* AuthRootView.swift in Sources */,
+				C36CF3D5E41D7D8E08DD82D2 /* AuthService.swift in Sources */,
+				B877154A82D01D064520545B /* CoachProfile.swift in Sources */,
+				4B159340858582AE279FB930 /* CoachService.swift in Sources */,
+				0905BADB988C5AD06849125A /* CoachSettingsView.swift in Sources */,
+				F737D098AB69A86EFEB95BB1 /* CoachTabView.swift in Sources */,
+				E5470CBEEE182A9BF4D1F427 /* DesignSystemCompatibility.swift in Sources */,
+				9AD7F4A372FF1684D6B0D068 /* EngagementService.swift in Sources */,
+				20C992DA32C11932FE9D9560 /* EngagementSignal.swift in Sources */,
+				9C214BC8AACC4D4E500C840F /* EngagementView.swift in Sources */,
+				A4EB18A801B629BA7B856BDD /* FilterSheet.swift in Sources */,
+				7D49EDB107CD83E3B409A906 /* HighlightVideo.swift in Sources */,
+				B3262F57F36C87B897E067B6 /* KeychainHelper.swift in Sources */,
+				D0FB039BDB703CA29C75FB97 /* LoginView.swift in Sources */,
+				4445E4682DA81A40376AC466 /* MuxVideoPlayerView.swift in Sources */,
+				90F2E57FB5A26ECA69703DAF /* NotificationService.swift in Sources */,
+				6FFC746D2A9AF565DC0A0C03 /* PositionStats.swift in Sources */,
+				85CC7E177928A8D55ECF555D /* PriorityUpgradeView.swift in Sources */,
+				AE999EE43416C0B50B44B008 /* ProfilePhotoPicker.swift in Sources */,
+				5CD651276DF67BB56221F4B3 /* ProfileSetupView.swift in Sources */,
+				45BC3F2EEFF0DF4F9934A353 /* PurchaseService.swift in Sources */,
+				3D6E10953403FFF800D0030C /* ReportView.swift in Sources */,
+				1F0E1D86A7FF26B7DCE2DBF9 /* RoleSelectionView.swift in Sources */,
+				928F555E0FCD75FABC3DAF46 /* SaveOnboardingSheet.swift in Sources */,
+				221ED1D09E8763850CE68A68 /* SavedAthletesView.swift in Sources */,
+				277CEAEDF663A8EE14BBCE36 /* ScoutNoteSheet.swift in Sources */,
+				3AC577C3FE8407F7A69325CA /* ScoutProfile.swift in Sources */,
+				82EE85942D11795B0C680DA5 /* ScoutProfileSetupView.swift in Sources */,
+				BE626DC759F252BAB950BD2F /* ScoutService.swift in Sources */,
+				2B13CAB149B2C0B71998D485 /* ScoutSettingsView.swift in Sources */,
+				C74B27377A6AB9C6A5A77C20 /* ScoutSwipeApp.swift in Sources */,
+				F919700BDC3050B5E8753811 /* ScoutTabView.swift in Sources */,
+				85D333C6762CE26D6EA4B45C /* SignUpView.swift in Sources */,
+				6B016D04D34056E6CC9986C8 /* SportsBadgeView.swift in Sources */,
+				E73F1FB768FB171D7AAB8C70 /* SubscriptionPaywallView.swift in Sources */,
+				2BD7821AD8D69C4F56947C2C /* SubscriptionService.swift in Sources */,
+				B7B8D1859EF19AEE752CDEEB /* SupabaseService.swift in Sources */,
+				92EE6C04AF77E9B9457FD920 /* SwipeAction.swift in Sources */,
+				8A8D4131650EB6A121A137BF /* SwipeCardView.swift in Sources */,
+				224BEA2BD28702CFDE917E06 /* SwipeFeedService.swift in Sources */,
+				913C3262A5C1BE9F5AE96E01 /* SwipeFeedView.swift in Sources */,
+				804BE0818B5B6B761D5A9EE5 /* SwipeGestureHandler.swift in Sources */,
+				2032A4DADD3229919AB28A39 /* User.swift in Sources */,
+				497D03A9EC4328E8799352BE /* VerificationPendingView.swift in Sources */,
+				5A47222C0AE246AA9C299500 /* VideoService.swift in Sources */,
+				AB0322A3537D03AB0097CCBA /* VideoUploadView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		0797CC4506AD46F74DF3A5C1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 1C50478E6BC9316F57AF54B4 /* Config.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		2D589C0E1FA2A893A50513D9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = ScoutSwipe/ScoutSwipe.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				INFOPLIST_FILE = ScoutSwipe/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.scoutswipe.app;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		6EB5D31E191A6D7B28F4D258 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = ScoutSwipe/ScoutSwipe.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				INFOPLIST_FILE = ScoutSwipe/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.scoutswipe.app;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		CEF7E0AF7359D8943860DF65 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 1C50478E6BC9316F57AF54B4 /* Config.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		816B5E48CC817834EDA36196 /* Build configuration list for PBXNativeTarget "ScoutSwipe" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6EB5D31E191A6D7B28F4D258 /* Debug */,
+				2D589C0E1FA2A893A50513D9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		8FEAD33871375B94E3F44238 /* Build configuration list for PBXProject "ScoutSwipe" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CEF7E0AF7359D8943860DF65 /* Debug */,
+				0797CC4506AD46F74DF3A5C1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		56609A38F59E629E1AC5FDB0 /* XCLocalSwiftPackageReference "/Users/paradoxai/code/ParadoxDesignSystem" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = /Users/paradoxai/code/ParadoxDesignSystem;
+		};
+		6C40615ED8FDC1200444885F /* XCLocalSwiftPackageReference "/Users/paradoxai/purchases-ios" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "/Users/paradoxai/purchases-ios";
+		};
+		B2E72D98D39C3525EDEE8193 /* XCLocalSwiftPackageReference "/Users/paradoxai/supabase-swift" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "/Users/paradoxai/supabase-swift";
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		1F3C51154654A72B5A66A399 /* Supabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Supabase;
+		};
+		51A75F7B3BA66F79C2FE1D8E /* RevenueCat */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = RevenueCat;
+		};
+		8A6AA9652E86FCED25101560 /* ParadoxUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ParadoxUI;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = F06FFA9253FF5FDD5AFD2065 /* Project object */;
+}

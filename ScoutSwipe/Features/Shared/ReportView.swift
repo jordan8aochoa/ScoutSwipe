@@ -1,5 +1,6 @@
 import SwiftUI
 import ParadoxUI
+import Supabase
 
 struct ReportView: View {
     @Environment(\.paradoxTheme) var theme
@@ -137,7 +138,7 @@ struct ReportView: View {
             "reason": .string(reason.rawValue),
             "details": .string(additionalInfo),
         ]
-        try? await supabase.from("reports").insert(record).execute()
+        _ = try? await supabase.from("reports").insert(record).execute()
 
         submitted = true
     }

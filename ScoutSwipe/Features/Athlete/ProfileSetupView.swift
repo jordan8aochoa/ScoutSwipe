@@ -1,5 +1,5 @@
 import SwiftUI
-import PhotosUI
+@preconcurrency import PhotosUI
 import ParadoxUI
 
 struct ProfileSetupView: View {
@@ -111,39 +111,10 @@ struct ProfileSetupView: View {
             HStack {
                 Spacer()
                 VStack(spacing: theme.spacing.sm) {
+                    let imageData = selectedImageData
+                    let isUploading = isUploadingPhoto
                     PhotosPicker(selection: $photoPickerItem, matching: .images) {
-                        ZStack(alignment: .bottomTrailing) {
-                            Group {
-                                if let data = selectedImageData, let uiImage = UIImage(data: data) {
-                                    Image(uiImage: uiImage)
-                                        .resizable()
-                                        .aspectRatio(contentMode: .fill)
-                                } else {
-                                    ZStack {
-                                        Circle().fill(theme.color.surface.secondary)
-                                        Image(systemName: "person.fill")
-                                            .font(.system(size: 40))
-                                            .foregroundStyle(theme.color.text.tertiary)
-                                    }
-                                }
-                            }
-                            .frame(width: 96, height: 96)
-                            .clipShape(Circle())
-
-                            ZStack {
-                                Circle()
-                                    .fill(theme.color.accent.primary)
-                                    .frame(width: 30, height: 30)
-                                if isUploadingPhoto {
-                                    ProgressView().scaleEffect(0.55).tint(.white)
-                                } else {
-                                    Image(systemName: "camera.fill")
-                                        .font(.system(size: 13))
-                                        .foregroundStyle(.white)
-                                }
-                            }
-                            .offset(x: 2, y: 2)
-                        }
+                        ProfileSetupPhotoPickerLabel(imageData: imageData, isUploading: isUploading)
                     }
                     .buttonStyle(.plain)
                     .onChange(of: photoPickerItem) { _, item in
@@ -516,6 +487,48 @@ struct ProfileSetupView: View {
             } catch {
                 errorMessage = error.localizedDescription
             }
+        }
+    }
+}
+
+private struct ProfileSetupPhotoPickerLabel: View {
+    @Environment(\.paradoxTheme) private var theme
+
+    let imageData: Data?
+    let isUploading: Bool
+
+    var body: some View {
+        ZStack(alignment: .bottomTrailing) {
+            Group {
+                if let imageData, let uiImage = UIImage(data: imageData) {
+                    Image(uiImage: uiImage)
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+                } else {
+                    ZStack {
+                        Circle().fill(theme.color.surface.secondary)
+                        Image(systemName: "person.fill")
+                            .font(.system(size: 40))
+                            .foregroundStyle(theme.color.text.tertiary)
+                    }
+                }
+            }
+            .frame(width: 96, height: 96)
+            .clipShape(Circle())
+
+            ZStack {
+                Circle()
+                    .fill(theme.color.accent.primary)
+                    .frame(width: 30, height: 30)
+                if isUploading {
+                    ProgressView().scaleEffect(0.55).tint(.white)
+                } else {
+                    Image(systemName: "camera.fill")
+                        .font(.system(size: 13))
+                        .foregroundStyle(.white)
+                }
+            }
+            .offset(x: 2, y: 2)
         }
     }
 }

@@ -25,6 +25,7 @@ final class AppState {
 
     var isAthlete: Bool { userRole == .athlete }
     var isScout:   Bool { userRole == .scout   }
+    var athleteHasSubscription: Bool { currentUser?.hasActiveSubscription == true }
 
     // MARK: - Bootstrap
 
@@ -54,5 +55,9 @@ final class AppState {
 
     func completeOnboarding() {
         authStatus = .authenticated
+    }
+
+    func refreshUser() async {
+        await authService.refreshCurrentUser()
     }
 }
